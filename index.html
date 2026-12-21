@@ -376,6 +376,26 @@
       <!-- ==================== PEGAWAI PORTAL ==================== -->
       <section id="pegawaiContainer" class="hidden space-y-5">
 
+        <!-- PERSISTENT BANNER PERINGATAN GANTI PIN -->
+        <div id="pegPinWarningBanner" class="hidden flex-col gap-3 rounded-2xl bg-amber-50 p-4 text-amber-900 shadow-sm ring-1 ring-amber-300 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-start gap-3">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-amber-950">Keamanan Akun: Segera Ganti PIN Baru!</h3>
+              <p id="pegPinWarningText" class="mt-0.5 text-xs leading-relaxed text-amber-800">
+                Anda masih menggunakan PIN bawaan. Demi keamanan berkas pribadi (KTP, KK, SK), segera ganti dengan PIN baru minimal 6 karakter.
+              </p>
+            </div>
+          </div>
+          <button type="button" data-peg-action="go-change-pin" class="shrink-0 self-start rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-amber-700 sm:self-auto">
+            Ganti PIN Sekarang
+          </button>
+        </div>
+
         <!-- PEGAWAI TAB: DASHBOARD -->
         <div id="peg-tab-dashboard" class="peg-panel space-y-5">
           <div class="hero-surface relative overflow-hidden rounded-2xl p-5 text-white shadow-sm">
@@ -461,20 +481,44 @@
           <div class="grid gap-5 lg:grid-cols-2">
             <div id="pegProfilCard" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"></div>
 
-            <form id="formPinInline" class="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+            <form id="formPinInline" class="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition-all">
               <h3 class="text-sm font-bold text-slate-800">Ganti PIN Login Pegawai</h3>
-              <p class="text-xs text-slate-500">Demi keamanan dokumen pribadi (KTP, KK, SK), segera ubah PIN default (6 digit terakhir NIP) Anda.</p>
+              <p class="text-xs leading-relaxed text-slate-500">Demi keamanan dokumen pribadi (KTP, KK, SK), gunakan <strong>minimal 6 karakter</strong> kombinasi huruf &amp; angka (jangan gunakan 6 digit terakhir NIP).</p>
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600">PIN Lama</label>
-                <input id="pinOldInline" type="password" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                <label for="pinOldInline" class="mb-1 block text-xs font-semibold text-slate-600">PIN Lama</label>
+                <div class="relative">
+                  <input id="pinOldInline" type="password" autocomplete="current-password" required class="w-full rounded-xl border border-slate-300 px-3 py-2 pr-10 text-sm focus:border-kemenag-600 focus:outline-none focus:ring-2 focus:ring-kemenag-100" />
+                  <button type="button" data-toggle-pw="pinOldInline" class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-kemenag-700" aria-label="Tampilkan PIN">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                  </button>
+                </div>
               </div>
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600">PIN Baru (minimal 4 karakter)</label>
-                <input id="pinNewInline" type="password" required minlength="4" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                <label for="pinNewInline" class="mb-1 block text-xs font-semibold text-slate-600">PIN Baru (minimal 6 karakter)</label>
+                <div class="relative">
+                  <input id="pinNewInline" type="password" autocomplete="new-password" required minlength="6" placeholder="Contoh: Rby#2026" class="w-full rounded-xl border border-slate-300 px-3 py-2 pr-10 text-sm focus:border-kemenag-600 focus:outline-none focus:ring-2 focus:ring-kemenag-100" />
+                  <button type="button" data-toggle-pw="pinNewInline" class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-kemenag-700" aria-label="Tampilkan PIN">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                  </button>
+                </div>
               </div>
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600">Ulangi PIN Baru</label>
-                <input id="pinConfirmInline" type="password" required minlength="4" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                <label for="pinConfirmInline" class="mb-1 block text-xs font-semibold text-slate-600">Ulangi PIN Baru</label>
+                <div class="relative">
+                  <input id="pinConfirmInline" type="password" autocomplete="new-password" required minlength="6" class="w-full rounded-xl border border-slate-300 px-3 py-2 pr-10 text-sm focus:border-kemenag-600 focus:outline-none focus:ring-2 focus:ring-kemenag-100" />
+                  <button type="button" data-toggle-pw="pinConfirmInline" class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-kemenag-700" aria-label="Tampilkan PIN">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                  </button>
+                </div>
               </div>
               <button type="submit" class="rounded-xl bg-kemenag-700 px-4 py-2 text-xs font-semibold text-white hover:bg-kemenag-800">
                 Simpan PIN Baru
@@ -664,7 +708,7 @@
               </div>
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600">Ganti PIN Admin (kosongkan jika tidak diubah)</label>
-                <input id="setNewAdminPin" type="password" placeholder="PIN baru minimal 4 karakter" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                <input id="setNewAdminPin" type="password" placeholder="PIN baru minimal 6 karakter" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
               </div>
               <div id="driveLinksInfo" class="rounded-xl bg-slate-50 p-3 text-xs text-slate-600"></div>
               <button type="submit" class="rounded-xl bg-kemenag-700 px-4 py-2 text-xs font-semibold text-white hover:bg-kemenag-800">
@@ -714,6 +758,39 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- MODAL: PERINGATAN GANTI PIN SETELAH LOGIN -->
+  <div id="modalPinReminder" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-amber-200">
+      <div class="flex items-center gap-3 bg-gradient-to-r from-amber-500 to-amber-600 px-5 py-4 text-white">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/30">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-extrabold leading-tight">Segera Ganti PIN Baru!</h3>
+          <p class="text-xs text-amber-50">Langkah wajib untuk menjaga keamanan berkas Anda</p>
+        </div>
+      </div>
+      <div class="p-5">
+        <p id="modalPinReminderReason" class="text-sm font-semibold text-slate-800">
+          Anda masih menggunakan PIN bawaan (6 digit terakhir NIP).
+        </p>
+        <p class="mt-2 text-xs leading-relaxed text-slate-600">
+          Akun ini menyimpan dokumen pribadi penting seperti <strong>e-KTP, Kartu Keluarga, SK, dan NPWP</strong>. Segera ganti dengan PIN baru minimal <strong>6 karakter</strong> (kombinasi huruf &amp; angka) yang hanya Anda ketahui.
+        </p>
+        <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button type="button" data-close="modalPinReminder" class="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            Nanti Saja
+          </button>
+          <button type="button" data-peg-action="go-change-pin" class="rounded-xl bg-kemenag-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-kemenag-800">
+            Ganti PIN Sekarang
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL: KONFIRMASI KELUAR -->
@@ -914,6 +991,7 @@
     const APP_NAME = 'MAP-ASN';
     const DEFAULT_TAGLINE = 'Satu Arsip Digital PNS & PPPK — Tertib, Aman, dan Siap Pakai.';
     const API_URL = 'https://script.google.com/macros/s/AKfycbxhWY1LbqtR6oMZ3pNZsE-fLlbIY1M6e6zJqsNmF3ZJ-DI7MhP4Xy0OIPn-c3EfBGOQ2A/exec';
+    const WEAK_PINS = new Set(['1234', '12345', '123456', '0000', '00000', '000000', '1111', '111111', '654321', 'qwerty', 'password']);
 
     // Daftarkan PWA manifest dinamis
     (() => {
@@ -939,6 +1017,7 @@
       activePegTab: 'dashboard',
       pegBerkasFilter: 'semua',
       previewBlobUrl: null,
+      pinReminderDismissed: false,
       instansiName: 'Kantor Kementerian Agama Kab. Pohuwato',
     };
 
@@ -953,9 +1032,43 @@
         .replace(/'/g, '&#39;');
     }
 
+    function checkPegawaiPinStatus(nip, pin) {
+      const cleanNip = String(nip || '').replace(/\D/g, '');
+      const cleanPin = String(pin || '').trim();
+      if (!cleanPin) return { weak: false, reason: '' };
+      const defaultPin = cleanNip.slice(-6);
+      if (defaultPin && cleanPin === defaultPin) {
+        return {
+          weak: true,
+          reason: 'Anda masih menggunakan PIN bawaan (6 digit terakhir NIP).',
+          shortReason: 'Anda masih menggunakan PIN bawaan (6 digit terakhir NIP). Demi keamanan berkas pribadi (KTP, KK, SK), segera ganti dengan PIN baru minimal 6 karakter.'
+        };
+      }
+      if (cleanPin.length < 6) {
+        return {
+          weak: true,
+          reason: 'PIN Anda terlalu pendek (kurang dari 6 karakter).',
+          shortReason: 'PIN Anda saat ini kurang dari 6 karakter. Demi keamanan berkas pribadi (KTP, KK, SK), segera ganti dengan PIN baru minimal 6 karakter.'
+        };
+      }
+      if (WEAK_PINS.has(cleanPin.toLowerCase())) {
+        return {
+          weak: true,
+          reason: 'PIN Anda terlalu umum dan mudah ditebak.',
+          shortReason: 'PIN Anda saat ini terlalu mudah ditebak. Demi keamanan berkas pribadi (KTP, KK, SK), segera ganti dengan kombinasi huruf dan angka yang unik.'
+        };
+      }
+      return { weak: false, reason: '', shortReason: '' };
+    }
+
     function showToast(msg, type = 'success', duration = 4200) {
-      const colors = { success: 'bg-kemenag-700', error: 'bg-red-600', info: 'bg-slate-800' };
-      const icons = { success: '✓', error: '!', info: 'ℹ' };
+      const colors = {
+        success: 'bg-kemenag-700',
+        error: 'bg-red-600',
+        info: 'bg-slate-800',
+        warning: 'bg-amber-600',
+      };
+      const icons = { success: '✓', error: '!', info: 'ℹ', warning: '⚠' };
       const el = $('toast');
       $('toastIcon').textContent = icons[type] || icons.success;
       $('toastMsg').textContent = msg;
@@ -999,6 +1112,9 @@
     function closeModal(id) {
       $(id).classList.add('hidden');
       $(id).classList.remove('flex');
+      if (id === 'modalPinReminder') {
+        STATE.pinReminderDismissed = true;
+      }
       if (id === 'modalPreview' && STATE.previewBlobUrl) {
         URL.revokeObjectURL(STATE.previewBlobUrl);
         STATE.previewBlobUrl = null;
@@ -1055,7 +1171,6 @@
       if (cfg.alamat_instansi) {
         $('loginAlamatText').textContent = cfg.alamat_instansi;
       }
-      // Gunakan tagline MAP-ASN jika sub_judul di Sheets masih default lama
       const sub = (cfg.sub_judul || '').trim();
       const tagline = (!sub || sub === 'Arsip Digital Kepegawaian ASN (PNS & PPPK)') ? DEFAULT_TAGLINE : sub;
       $('loginSubtitle').textContent = tagline;
@@ -1115,7 +1230,6 @@
     async function init() {
       startLoginClock();
 
-      // Penghitung digit NIP di form login
       $('loginNip').addEventListener('input', () => {
         const len = $('loginNip').value.replace(/\D/g, '').length;
         const el = $('nipDigitCounter');
@@ -1125,7 +1239,6 @@
           : 'font-mono text-[11px] font-semibold text-slate-400';
       });
 
-      // Tutup modal saat klik backdrop gelap atau tombol Esc
       document.querySelectorAll('.modal-backdrop').forEach(bd => {
         if (bd.id === 'loader') return;
         bd.addEventListener('click', e => {
@@ -1134,7 +1247,7 @@
       });
       document.addEventListener('keydown', e => {
         if (e.key !== 'Escape') return;
-        ['modalLogout', 'modalUpload', 'modalPreview', 'modalPegawai', 'modalJenis'].forEach(id => {
+        ['modalLogout', 'modalPinReminder', 'modalUpload', 'modalPreview', 'modalPegawai', 'modalJenis'].forEach(id => {
           if (!$(id).classList.contains('hidden')) closeModal(id);
         });
       });
@@ -1185,10 +1298,19 @@
         STATE.session = { role: 'pegawai', nip: res.nip, pin };
         STATE.activePegTab = 'dashboard';
         STATE.pegBerkasFilter = 'semua';
+        STATE.pinReminderDismissed = false;
         sessionStorage.setItem('arsip_asn_session', JSON.stringify(STATE.session));
         STATE.data = res.data;
         renderApp();
-        showToast('Selamat datang di MAP-ASN, ' + res.data.pegawai.nama + '!', 'success', 3400);
+
+        const pinCheck = checkPegawaiPinStatus(res.nip, pin);
+        if (pinCheck.weak) {
+          $('modalPinReminderReason').textContent = pinCheck.reason;
+          openModal('modalPinReminder');
+          showToast('Berhasil masuk! Segera ganti PIN bawaan Anda di menu Profil & PIN.', 'warning', 5500);
+        } else {
+          showToast('Selamat datang di MAP-ASN, ' + res.data.pegawai.nama + '!', 'success', 3400);
+        }
       } catch (err) { showToast(err.message, 'error'); }
     });
 
@@ -1216,7 +1338,7 @@
     $('btnLogout').addEventListener('click', () => openModal('modalLogout'));
 
     $('btnConfirmLogout').addEventListener('click', () => {
-      ['modalLogout', 'modalPreview', 'modalUpload', 'modalPegawai', 'modalJenis'].forEach(closeModal);
+      ['modalLogout', 'modalPinReminder', 'modalPreview', 'modalUpload', 'modalPegawai', 'modalJenis'].forEach(closeModal);
 
       sessionStorage.removeItem('arsip_asn_session');
       STATE.session = null;
@@ -1224,11 +1346,16 @@
       STATE.activeAdminTab = 'dashboard';
       STATE.activePegTab = 'dashboard';
       STATE.pegBerkasFilter = 'semua';
+      STATE.pinReminderDismissed = false;
 
-      $('loginPinPegawai').value = '';
-      $('loginPinAdmin').value = '';
-      $('loginPinPegawai').type = 'password';
-      $('loginPinAdmin').type = 'password';
+      $('pegPinWarningBanner').classList.add('hidden');
+      $('pegPinWarningBanner').classList.remove('flex');
+      $('formPinInline').classList.remove('ring-2', 'ring-amber-400');
+
+      ['loginPinPegawai', 'loginPinAdmin', 'pinOldInline', 'pinNewInline', 'pinConfirmInline'].forEach(id => {
+        $(id).value = '';
+        $(id).type = 'password';
+      });
 
       $('appView').classList.add('hidden');
       $('appView').classList.remove('flex');
@@ -1277,6 +1404,17 @@
       }
     }
 
+    function goToChangePinForm() {
+      closeModal('modalPinReminder');
+      switchPegTab('profil');
+      setTimeout(() => {
+        const form = $('formPinInline');
+        form.classList.add('ring-2', 'ring-amber-400');
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        $('pinOldInline').focus();
+      }, 100);
+    }
+
     /* ==================== DELEGATED EVENTS ==================== */
     document.body.addEventListener('click', e => {
       const togglePwBtn = e.target.closest('[data-toggle-pw]');
@@ -1287,6 +1425,12 @@
         togglePwBtn.innerHTML = show
           ? `<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>`
           : `<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>`;
+        return;
+      }
+
+      const pegActBtn = e.target.closest('[data-peg-action]');
+      if (pegActBtn) {
+        if (pegActBtn.dataset.pegAction === 'go-change-pin') goToChangePinForm();
         return;
       }
 
@@ -1365,7 +1509,27 @@
       });
     }
 
+    function renderPegawaiPinReminder() {
+      const banner = $('pegPinWarningBanner');
+      if (!STATE.session || STATE.session.role !== 'pegawai') {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+        return;
+      }
+      const status = checkPegawaiPinStatus(STATE.session.nip, STATE.session.pin);
+      if (status.weak) {
+        $('pegPinWarningText').textContent = status.shortReason;
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+      } else {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+        $('formPinInline').classList.remove('ring-2', 'ring-amber-400');
+      }
+    }
+
     function renderPegawai() {
+      renderPegawaiPinReminder();
       renderPegawaiDashboard();
       renderPegawaiBerkas();
       renderPegawaiProfil();
@@ -2133,8 +2297,16 @@
         showToast('PIN lama tidak sesuai.', 'error');
         return;
       }
-      if (newPin.length < 4) {
-        showToast('PIN baru minimal 4 karakter.', 'error');
+      if (newPin.length < 6) {
+        showToast('PIN baru minimal 6 karakter agar lebih aman.', 'error');
+        return;
+      }
+      if (newPin === oldPin) {
+        showToast('PIN baru tidak boleh sama dengan PIN lama.', 'error');
+        return;
+      }
+      if (checkPegawaiPinStatus(STATE.session.nip, newPin).weak) {
+        showToast('Jangan gunakan 6 digit terakhir NIP atau kombinasi PIN yang terlalu mudah ditebak.', 'error');
         return;
       }
       if (newPin !== confirmPin) {
@@ -2142,11 +2314,14 @@
         return;
       }
       try {
-        const res = await apiPost('changePin', { nip: STATE.session.nip, pin: oldPin, new_pin: newPin }, 'Memperbarui PIN...');
+        await apiPost('changePin', { nip: STATE.session.nip, pin: oldPin, new_pin: newPin }, 'Memperbarui PIN...');
         STATE.session.pin = newPin;
+        STATE.pinReminderDismissed = true;
         sessionStorage.setItem('arsip_asn_session', JSON.stringify(STATE.session));
         $('formPinInline').reset();
-        showToast(res.message, 'success');
+        ['pinOldInline', 'pinNewInline', 'pinConfirmInline'].forEach(id => $(id).type = 'password');
+        renderPegawaiPinReminder();
+        showToast('PIN baru berhasil disimpan. Akun Anda kini lebih aman!', 'success', 4500);
       } catch (err) { showToast(err.message, 'error'); }
     });
 
