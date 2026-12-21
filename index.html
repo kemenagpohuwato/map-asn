@@ -3,28 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f5132" />
+  <meta name="theme-color" content="#0a3622" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Arsip Digital ASN - Kemenag Pohuwato</title>
+  <meta name="apple-mobile-web-app-title" content="MAP-ASN" />
+  <title>MAP-ASN — Manajemen Arsip Pegawai | Kemenag Pohuwato</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f5132'/%3E%3Cpath d='M14 22a4 4 0 014-4h10l4 4h14a4 4 0 014 4v18a4 4 0 01-4 4H18a4 4 0 01-4-4V22z' fill='none' stroke='%23fcd34d' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M32 29l7 3v5c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9v-5l7-3z' fill='%23fcd34d'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
+          },
           colors: {
-            kemenag: { 50: '#ecfdf5', 100: '#d1fae5', 600: '#157347', 700: '#0f5132', 800: '#0a3622' }
+            kemenag: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#157347',
+              700: '#0f5132',
+              800: '#0a3622',
+              900: '#052216',
+            }
           }
         }
       }
     };
   </script>
   <style>
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+    body { font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .modal-backdrop { background: rgba(5, 34, 22, 0.58); backdrop-filter: blur(4px); }
+    .hero-surface {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(251, 191, 36, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.24) 0%, transparent 44%),
+        linear-gradient(155deg, #052216 0%, #0a3622 42%, #0f5132 100%);
+    }
+    .hero-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.05' stroke-width='1'%3E%3Cpath d='M28 0L56 28L28 56L0 28z'/%3E%3Ccircle cx='28' cy='28' r='9'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .login-card-shadow {
+      box-shadow: 0 24px 60px -18px rgba(5, 34, 22, 0.16), 0 4px 16px -4px rgba(15, 23, 42, 0.06);
+    }
     @media print { .no-print { display: none !important; } }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body class="bg-slate-100 text-slate-800 min-h-screen antialiased">
 
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed top-5 left-4 right-4 z-[70] mx-auto hidden max-w-sm items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-2xl ring-1 ring-white/20 sm:top-auto sm:bottom-5 sm:left-auto sm:right-5 sm:mx-0">
@@ -34,73 +63,274 @@
   </div>
 
   <!-- LOADING OVERLAY -->
-  <div id="loader" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop">
-    <div class="flex items-center gap-3 rounded-2xl bg-white px-6 py-4 shadow-2xl">
+  <div id="loader" class="fixed inset-0 z-[60] hidden items-center justify-center modal-backdrop">
+    <div class="flex items-center gap-3 rounded-2xl bg-white px-6 py-4 shadow-2xl ring-1 ring-slate-200/70">
       <div class="h-5 w-5 animate-spin rounded-full border-2 border-kemenag-700 border-t-transparent"></div>
-      <span id="loaderText" class="text-sm font-medium text-slate-700">Memproses...</span>
+      <span id="loaderText" class="text-sm font-semibold text-slate-700">Memproses...</span>
     </div>
   </div>
 
-  <!-- LOGIN VIEW -->
-  <div id="loginView" class="flex min-h-screen items-center justify-center p-4">
-    <div class="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-xl ring-1 ring-slate-200">
-      <div class="bg-gradient-to-br from-kemenag-800 via-kemenag-700 to-kemenag-600 px-6 py-7 text-center text-white">
-        <div id="loginLogoWrap" class="mx-auto mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-white/15 ring-2 ring-white/30">
-          <svg class="h-9 w-9 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
-          </svg>
+  <!-- ==================== LOGIN VIEW (SPLIT-SCREEN PROFESIONAL) ==================== -->
+  <div id="loginView" class="grid min-h-screen grid-cols-1 lg:grid-cols-12">
+
+    <!-- LEFT HERO PANEL (Desktop) -->
+    <aside class="hero-surface relative hidden overflow-hidden text-white lg:col-span-7 lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-14">
+      <div class="hero-pattern pointer-events-none absolute inset-0"></div>
+      <div class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-amber-400/10 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-emerald-400/15 blur-3xl"></div>
+
+      <!-- Top Badge & Server Status -->
+      <div class="relative z-10 flex items-center justify-between gap-4">
+        <div class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-emerald-100 ring-1 ring-white/20 backdrop-blur-sm">
+          <span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>
+          <span id="loginInstansiBadge">Kantor Kementerian Agama Kab. Pohuwato</span>
         </div>
-        <h1 id="loginTitle" class="text-lg font-bold leading-snug">Kantor Kementerian Agama Kab. Pohuwato</h1>
-        <p id="loginSubtitle" class="mt-1 text-xs text-emerald-100">Arsip Digital Kepegawaian ASN (PNS &amp; PPPK)</p>
+        <div class="inline-flex items-center gap-2 rounded-full bg-black/20 px-3 py-1.5 text-[11px] font-medium text-emerald-100 ring-1 ring-white/10">
+          <span id="loginServerDot" class="h-2 w-2 rounded-full bg-amber-400"></span>
+          <span id="loginServerText">Menghubungkan...</span>
+        </div>
       </div>
 
-      <div class="p-6">
-        <div id="loginInfoBanner" class="mb-4 hidden items-center gap-2 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800 ring-1 ring-emerald-200">
-          <span class="font-bold">✓</span>
-          <span id="loginInfoText"></span>
+      <!-- Brand Identity & Value Props -->
+      <div class="relative z-10 my-auto max-w-xl py-8">
+        <div class="flex items-center gap-4">
+          <div id="loginLogoWrap" class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/15 shadow-lg ring-1 ring-white/30 backdrop-blur-sm">
+            <svg class="h-9 w-9 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10.5l3 1.2v2.1c0 1.8-1.2 3.3-3 3.9-1.8-.6-3-2.1-3-3.9v-2.1l3-1.2z" fill="currentColor" fill-opacity="0.3"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-4xl font-extrabold tracking-tight text-white xl:text-5xl">MAP-ASN</h1>
+              <span class="rounded-md bg-amber-400/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300 ring-1 ring-amber-300/30">v2.0</span>
+            </div>
+            <p class="mt-0.5 text-sm font-semibold tracking-wide text-emerald-200">Manajemen Arsip Pegawai ASN</p>
+          </div>
         </div>
 
-        <div class="mb-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-semibold">
-          <button type="button" id="tabLoginPegawai" class="rounded-lg bg-white py-2 text-kemenag-700 shadow-sm">Pegawai ASN</button>
-          <button type="button" id="tabLoginAdmin" class="rounded-lg py-2 text-slate-500">Admin Kepegawaian</button>
+        <p id="loginSubtitle" class="mt-6 text-lg font-medium leading-relaxed text-emerald-50/95">
+          Satu Arsip Digital PNS &amp; PPPK — Tertib, Aman, dan Siap Pakai.
+        </p>
+
+        <div class="mt-8 grid gap-3.5">
+          <div class="flex items-start gap-3.5 rounded-2xl bg-white/[0.08] p-4 ring-1 ring-white/15 backdrop-blur-sm">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300 ring-1 ring-amber-300/25">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Pemisahan Otomatis PNS &amp; PPPK</h3>
+              <p class="mt-0.5 text-xs leading-relaxed text-emerald-100/80">Struktur folder SK, KTP, KK, Pas Photo, dan Perjanjian Kerja otomatis tersusun rapi berdasarkan status dan NIP pegawai.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3.5 rounded-2xl bg-white/[0.08] p-4 ring-1 ring-white/15 backdrop-blur-sm">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-400/20 text-emerald-200 ring-1 ring-emerald-300/25">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Penyimpanan Privat &amp; Terproteksi PIN</h3>
+              <p class="mt-0.5 text-xs leading-relaxed text-emerald-100/80">Seluruh dokumen sensitif tersimpan privat di Google Drive instansi dan hanya dapat dibuka melalui autentikasi NIP &amp; PIN (SHA-256).</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3.5 rounded-2xl bg-white/[0.08] p-4 ring-1 ring-white/15 backdrop-blur-sm">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-400/20 text-sky-200 ring-1 ring-sky-300/25">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Dashboard &amp; Verifikasi Real-Time</h3>
+              <p class="mt-0.5 text-xs leading-relaxed text-emerald-100/80">Pantau persentase kelengkapan berkas wajib per unit kerja, beri catatan revisi, serta unduh rekap CSV kapan saja.</p>
+            </div>
+          </div>
         </div>
-
-        <form id="formLoginPegawai" class="space-y-4">
-          <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">NIP (18 Digit)</label>
-            <input id="loginNip" type="text" inputmode="numeric" placeholder="Contoh: 198501012010011001" required
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-kemenag-600 focus:outline-none focus:ring-2 focus:ring-kemenag-100" />
-          </div>
-          <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">PIN Pegawai</label>
-            <input id="loginPinPegawai" type="password" placeholder="Default awal: 6 digit terakhir NIP" required
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-kemenag-600 focus:outline-none focus:ring-2 focus:ring-kemenag-100" />
-          </div>
-          <button type="submit" class="w-full rounded-xl bg-kemenag-700 py-2.5 text-sm font-semibold text-white transition hover:bg-kemenag-800">
-            Masuk sebagai Pegawai
-          </button>
-        </form>
-
-        <form id="formLoginAdmin" class="hidden space-y-4">
-          <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">PIN Admin Kepegawaian</label>
-            <input id="loginPinAdmin" type="password" placeholder="Masukkan PIN Admin" required
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-kemenag-600 focus:outline-none focus:ring-2 focus:ring-kemenag-100" />
-          </div>
-          <button type="submit" class="w-full rounded-xl bg-kemenag-700 py-2.5 text-sm font-semibold text-white transition hover:bg-kemenag-800">
-            Masuk sebagai Admin
-          </button>
-        </form>
-
-        <p id="loginConfigWarning" class="mt-4 hidden rounded-xl bg-amber-50 p-3 text-xs text-amber-800 ring-1 ring-amber-200"></p>
       </div>
-    </div>
+
+      <!-- Bottom Clock & Badges -->
+      <div class="relative z-10 flex flex-wrap items-end justify-between gap-4 border-t border-white/15 pt-5">
+        <div>
+          <div id="loginClock" class="font-mono text-2xl font-bold tracking-wider text-amber-300">--:--:-- WITA</div>
+          <div id="loginDate" class="text-xs text-emerald-100/80">Memuat tanggal...</div>
+        </div>
+        <div class="flex flex-wrap gap-2 text-[11px] font-semibold">
+          <span class="rounded-lg bg-white/10 px-2.5 py-1 text-emerald-100 ring-1 ring-white/15">PNS</span>
+          <span class="rounded-lg bg-white/10 px-2.5 py-1 text-emerald-100 ring-1 ring-white/15">PPPK</span>
+          <span class="rounded-lg bg-white/10 px-2.5 py-1 text-emerald-100 ring-1 ring-white/15">Bumi Panua</span>
+          <span class="rounded-lg bg-amber-400/20 px-2.5 py-1 text-amber-200 ring-1 ring-amber-300/25">PWA Mobile</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT AUTH PANEL -->
+    <main class="relative flex flex-col justify-between bg-slate-50 lg:col-span-5 lg:bg-white">
+      <!-- Compact Branded Header (Mobile Only) -->
+      <div class="hero-surface relative overflow-hidden px-5 py-6 text-white lg:hidden">
+        <div class="hero-pattern pointer-events-none absolute inset-0"></div>
+        <div class="relative z-10 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="loginMobileLogoWrap" class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/15 ring-1 ring-white/30">
+              <svg class="h-7 w-7 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h1 class="text-xl font-extrabold tracking-tight">MAP-ASN</h1>
+                <span class="rounded bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-300">KEMENAG</span>
+              </div>
+              <p class="text-[11px] font-medium text-emerald-100">Manajemen Arsip Pegawai ASN</p>
+            </div>
+          </div>
+          <div id="loginMobileClock" class="rounded-lg bg-black/20 px-2.5 py-1 font-mono text-xs font-bold text-amber-300 ring-1 ring-white/10">--:--</div>
+        </div>
+        <p id="loginMobileSubtitle" class="relative z-10 mt-3 text-xs text-emerald-50/90">
+          Satu Arsip Digital PNS &amp; PPPK — Tertib, Aman, Siap Pakai.
+        </p>
+      </div>
+
+      <!-- Centered Login Form Container -->
+      <div class="flex flex-1 items-center justify-center p-5 sm:p-8 lg:p-10 xl:p-14">
+        <div class="w-full max-w-md rounded-3xl bg-white p-6 login-card-shadow ring-1 ring-slate-200/80 sm:p-8 lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none lg:ring-0">
+          <div class="mb-6">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-kemenag-50 px-3 py-1 text-[11px] font-bold text-kemenag-700 ring-1 ring-kemenag-200">
+              <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+              PORTAL AKSES RESMI
+            </span>
+            <h2 class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900">Masuk ke MAP-ASN</h2>
+            <p class="mt-1 text-sm text-slate-500">Pilih jenis akses Anda untuk membuka dashboard arsip kepegawaian.</p>
+          </div>
+
+          <!-- Logout / Info Banner -->
+          <div id="loginInfoBanner" class="mb-5 hidden items-start gap-2.5 rounded-2xl bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900 ring-1 ring-emerald-200">
+            <span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white">✓</span>
+            <span id="loginInfoText" class="flex-1 leading-relaxed"></span>
+            <button type="button" id="loginInfoClose" class="shrink-0 text-emerald-700/70 hover:text-emerald-900" aria-label="Tutup">✕</button>
+          </div>
+
+          <!-- Role Switcher -->
+          <div class="mb-6 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1.5 ring-1 ring-slate-200/70">
+            <button type="button" id="tabLoginPegawai" class="flex items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-xs font-bold text-kemenag-700 shadow-sm ring-1 ring-slate-200/60 transition sm:text-sm">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+              </svg>
+              Pegawai ASN
+            </button>
+            <button type="button" id="tabLoginAdmin" class="flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold text-slate-500 transition hover:text-slate-800 sm:text-sm">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+              </svg>
+              Admin
+            </button>
+          </div>
+
+          <!-- Form Pegawai -->
+          <form id="formLoginPegawai" class="space-y-4">
+            <div>
+              <div class="mb-1.5 flex items-center justify-between">
+                <label for="loginNip" class="text-xs font-bold text-slate-700">NIP (18 Digit)</label>
+                <span id="nipDigitCounter" class="font-mono text-[11px] font-semibold text-slate-400">0/18 digit</span>
+              </div>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/>
+                  </svg>
+                </span>
+                <input id="loginNip" type="text" inputmode="numeric" autocomplete="username" placeholder="Contoh: 198501012010011001" required
+                  class="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-4 font-mono text-sm tracking-wide text-slate-900 placeholder:font-sans placeholder:tracking-normal placeholder:text-slate-400 focus:border-kemenag-600 focus:outline-none focus:ring-4 focus:ring-kemenag-100" />
+              </div>
+            </div>
+
+            <div>
+              <label for="loginPinPegawai" class="mb-1.5 block text-xs font-bold text-slate-700">PIN Pegawai</label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                  </svg>
+                </span>
+                <input id="loginPinPegawai" type="password" autocomplete="current-password" placeholder="Default awal: 6 digit terakhir NIP" required
+                  class="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-11 text-sm text-slate-900 placeholder:text-slate-400 focus:border-kemenag-600 focus:outline-none focus:ring-4 focus:ring-kemenag-100" />
+                <button type="button" data-toggle-pw="loginPinPegawai" class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-kemenag-700" aria-label="Tampilkan PIN">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-kemenag-800 to-kemenag-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-kemenag-700/20 transition hover:brightness-110 active:scale-[0.99]">
+              <span>Masuk ke Portal Pegawai</span>
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+              </svg>
+            </button>
+          </form>
+
+          <!-- Form Admin -->
+          <form id="formLoginAdmin" class="hidden space-y-4">
+            <div>
+              <label for="loginPinAdmin" class="mb-1.5 block text-xs font-bold text-slate-700">PIN Admin Kepegawaian</label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                  </svg>
+                </span>
+                <input id="loginPinAdmin" type="password" autocomplete="current-password" placeholder="Masukkan PIN Admin" required
+                  class="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-11 text-sm text-slate-900 placeholder:text-slate-400 focus:border-kemenag-600 focus:outline-none focus:ring-4 focus:ring-kemenag-100" />
+                <button type="button" data-toggle-pw="loginPinAdmin" class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-kemenag-700" aria-label="Tampilkan PIN">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-kemenag-800 to-kemenag-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-kemenag-700/20 transition hover:brightness-110 active:scale-[0.99]">
+              <span>Masuk ke Panel Admin</span>
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+              </svg>
+            </button>
+          </form>
+
+          <!-- Help Note -->
+          <div class="mt-6 flex items-start gap-2.5 rounded-2xl bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-600 ring-1 ring-slate-200/80 lg:bg-slate-50/90">
+            <svg class="mt-0.5 h-4 w-4 shrink-0 text-kemenag-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <p>
+              <strong>Bantuan Akses:</strong> PIN awal pegawai menggunakan <strong>6 digit terakhir NIP</strong>. Jika lupa PIN atau NIP belum terdaftar, hubungi Admin Kepegawaian Subbagian Tata Usaha.
+            </p>
+          </div>
+
+          <p id="loginConfigWarning" class="mt-4 hidden rounded-xl bg-amber-50 p-3 text-xs text-amber-800 ring-1 ring-amber-200"></p>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="border-t border-slate-200/80 px-5 py-4 text-center text-[11px] text-slate-500">
+        <div>&copy; 2026 <strong class="text-slate-700">MAP-ASN</strong> &bull; <span id="loginInstansiFooter">Kantor Kementerian Agama Kab. Pohuwato</span></div>
+        <div id="loginAlamatText" class="mt-0.5 text-slate-400">Kabupaten Pohuwato, Provinsi Gorontalo</div>
+      </footer>
+    </main>
   </div>
 
-  <!-- APP VIEW -->
-  <div id="appView" class="hidden min-h-screen flex-col">
+  <!-- ==================== APP VIEW ==================== -->
+  <div id="appView" class="hidden min-h-screen flex-col bg-slate-50">
     <!-- TOP BAR -->
-    <header class="sticky top-0 z-30 border-b border-kemenag-800/10 bg-kemenag-700 text-white shadow-md">
+    <header class="sticky top-0 z-30 border-b border-kemenag-900/20 bg-kemenag-700 text-white shadow-md">
       <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
         <button type="button" id="headerBrandBtn" class="flex min-w-0 items-center gap-3 text-left transition hover:opacity-90" title="Kembali ke Dashboard">
           <div id="headerLogoWrap" class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/15 ring-1 ring-white/25">
@@ -109,7 +339,10 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <div id="headerTitle" class="truncate text-sm font-bold sm:text-base">Arsip Digital ASN</div>
+            <div class="flex items-center gap-2">
+              <span id="headerTitle" class="text-sm font-extrabold tracking-tight sm:text-base">MAP-ASN</span>
+              <span class="hidden rounded bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-200 sm:inline">KEMENAG</span>
+            </div>
             <div id="headerRoleLabel" class="truncate text-xs text-emerald-100"></div>
           </div>
         </button>
@@ -120,7 +353,7 @@
       </div>
 
       <!-- ADMIN NAV -->
-      <nav id="adminNav" class="hidden border-t border-white/10 bg-kemenag-800/60">
+      <nav id="adminNav" class="hidden border-t border-white/10 bg-kemenag-800/70">
         <div class="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-1.5 text-xs font-semibold sm:text-sm">
           <button type="button" data-admin-tab="dashboard" class="admin-tab whitespace-nowrap rounded-lg bg-white px-3.5 py-1.5 text-kemenag-800">Dashboard</button>
           <button type="button" data-admin-tab="pegawai" class="admin-tab whitespace-nowrap rounded-lg px-3.5 py-1.5 text-emerald-100 hover:bg-white/10">Data Pegawai</button>
@@ -130,7 +363,7 @@
       </nav>
 
       <!-- PEGAWAI NAV -->
-      <nav id="pegawaiNav" class="hidden border-t border-white/10 bg-kemenag-800/60">
+      <nav id="pegawaiNav" class="hidden border-t border-white/10 bg-kemenag-800/70">
         <div class="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-1.5 text-xs font-semibold sm:text-sm">
           <button type="button" data-peg-tab="dashboard" class="peg-tab whitespace-nowrap rounded-lg bg-white px-3.5 py-1.5 text-kemenag-800">Dashboard</button>
           <button type="button" data-peg-tab="berkas" class="peg-tab whitespace-nowrap rounded-lg px-3.5 py-1.5 text-emerald-100 hover:bg-white/10">Berkas &amp; Upload</button>
@@ -145,8 +378,9 @@
 
         <!-- PEGAWAI TAB: DASHBOARD -->
         <div id="peg-tab-dashboard" class="peg-panel space-y-5">
-          <div class="rounded-2xl bg-gradient-to-br from-kemenag-800 via-kemenag-700 to-kemenag-600 p-5 text-white shadow-sm">
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="hero-surface relative overflow-hidden rounded-2xl p-5 text-white shadow-sm">
+            <div class="hero-pattern pointer-events-none absolute inset-0"></div>
+            <div class="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
                   <h2 id="pegHeroNama" class="text-lg font-bold sm:text-xl"></h2>
@@ -158,7 +392,7 @@
                 Kelola &amp; Upload Berkas
               </button>
             </div>
-            <div class="mt-4">
+            <div class="relative z-10 mt-4">
               <div class="mb-1 flex justify-between text-xs font-semibold text-emerald-50">
                 <span>Progres Kelengkapan Berkas Wajib</span>
                 <span id="pegDashProgressText">0 / 0</span>
@@ -255,15 +489,18 @@
 
         <!-- ADMIN TAB: DASHBOARD -->
         <div id="admin-tab-dashboard" class="admin-panel space-y-5">
-          <div class="flex flex-col gap-3 rounded-2xl bg-gradient-to-br from-kemenag-800 via-kemenag-700 to-kemenag-600 p-5 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 class="text-lg font-bold sm:text-xl">Dashboard Kepegawaian ASN</h2>
-              <p id="adminWelcomeDate" class="mt-0.5 text-xs text-emerald-100 sm:text-sm"></p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" data-admin-action="add-pegawai" class="rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-kemenag-800 hover:bg-emerald-50">+ Tambah Pegawai</button>
-              <button type="button" data-admin-nav="arsip" data-verif-jump="Menunggu" class="rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-bold text-slate-900 hover:bg-amber-300">Cek Antrian</button>
-              <button type="button" data-admin-action="export-csv" class="rounded-xl bg-white/15 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/30 hover:bg-white/25">Export CSV</button>
+          <div class="hero-surface relative overflow-hidden rounded-2xl p-5 text-white shadow-sm">
+            <div class="hero-pattern pointer-events-none absolute inset-0"></div>
+            <div class="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 class="text-lg font-bold sm:text-xl">Dashboard MAP-ASN</h2>
+                <p id="adminWelcomeDate" class="mt-0.5 text-xs text-emerald-100 sm:text-sm"></p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-admin-action="add-pegawai" class="rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-kemenag-800 hover:bg-emerald-50">+ Tambah Pegawai</button>
+                <button type="button" data-admin-nav="arsip" data-verif-jump="Menunggu" class="rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-bold text-slate-900 hover:bg-amber-300">Cek Antrian</button>
+                <button type="button" data-admin-action="export-csv" class="rounded-xl bg-white/15 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/30 hover:bg-white/25">Export CSV</button>
+              </div>
             </div>
           </div>
 
@@ -414,8 +651,8 @@
                 <input id="setNamaInstansi" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
               </div>
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600">Subjudul Aplikasi</label>
-                <input id="setSubJudul" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Tagline / Subjudul Aplikasi</label>
+                <input id="setSubJudul" type="text" placeholder="Satu Arsip Digital PNS & PPPK — Tertib, Aman, Siap Pakai" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
               </div>
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600">Alamat Instansi</label>
@@ -480,10 +717,10 @@
   </div>
 
   <!-- MODAL: KONFIRMASI KELUAR -->
-  <div id="modalLogout" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
+  <div id="modalLogout" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
       <h3 class="text-base font-bold text-slate-900">Konfirmasi Keluar</h3>
-      <p class="mt-2 text-sm text-slate-600">Apakah Anda yakin ingin keluar dari sesi Arsip Digital ASN ini?</p>
+      <p class="mt-2 text-sm text-slate-600">Apakah Anda yakin ingin keluar dari sesi <strong>MAP-ASN</strong> ini?</p>
       <div class="mt-5 flex justify-end gap-2">
         <button type="button" data-close="modalLogout" class="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Batal</button>
         <button type="button" id="btnConfirmLogout" class="rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700">Ya, Keluar</button>
@@ -673,18 +910,20 @@
   </div>
 
   <script>
-    // ====== URL DEPLOY WEB APP GOOGLE APPS SCRIPT ======
+    // ====== IDENTITAS & ENDPOINT WEB APP GOOGLE APPS SCRIPT ======
+    const APP_NAME = 'MAP-ASN';
+    const DEFAULT_TAGLINE = 'Satu Arsip Digital PNS & PPPK — Tertib, Aman, dan Siap Pakai.';
     const API_URL = 'https://script.google.com/macros/s/AKfycbxhWY1LbqtR6oMZ3pNZsE-fLlbIY1M6e6zJqsNmF3ZJ-DI7MhP4Xy0OIPn-c3EfBGOQ2A/exec';
 
-    // Daftarkan PWA manifest dinamis agar bebas 404 di GitHub Pages
+    // Daftarkan PWA manifest dinamis
     (() => {
       const manifest = {
-        name: 'Arsip Digital ASN Kemenag Pohuwato',
-        short_name: 'Arsip ASN',
+        name: 'MAP-ASN — Manajemen Arsip Pegawai ASN Kemenag Pohuwato',
+        short_name: 'MAP-ASN',
         start_url: '.',
         display: 'standalone',
         background_color: '#f8fafc',
-        theme_color: '#0f5132'
+        theme_color: '#0a3622'
       };
       const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
       const link = document.createElement('link');
@@ -700,6 +939,7 @@
       activePegTab: 'dashboard',
       pegBerkasFilter: 'semua',
       previewBlobUrl: null,
+      instansiName: 'Kantor Kementerian Agama Kab. Pohuwato',
     };
 
     const $ = id => document.getElementById(id);
@@ -714,16 +954,8 @@
     }
 
     function showToast(msg, type = 'success', duration = 4200) {
-      const colors = {
-        success: 'bg-kemenag-700',
-        error: 'bg-red-600',
-        info: 'bg-slate-800',
-      };
-      const icons = {
-        success: '✓',
-        error: '!',
-        info: 'ℹ',
-      };
+      const colors = { success: 'bg-kemenag-700', error: 'bg-red-600', info: 'bg-slate-800' };
+      const icons = { success: '✓', error: '!', info: 'ℹ' };
       const el = $('toast');
       $('toastIcon').textContent = icons[type] || icons.success;
       $('toastMsg').textContent = msg;
@@ -751,6 +983,8 @@
       $('loginInfoBanner').classList.add('flex');
     }
 
+    $('loginInfoClose').addEventListener('click', () => showLoginInfo(''));
+
     function setLoading(on, text = 'Memproses...') {
       $('loaderText').textContent = text;
       $('loader').classList.toggle('hidden', !on);
@@ -769,6 +1003,26 @@
         URL.revokeObjectURL(STATE.previewBlobUrl);
         STATE.previewBlobUrl = null;
       }
+    }
+
+    function startLoginClock() {
+      const tick = () => {
+        try {
+          const now = new Date();
+          const t = new Intl.DateTimeFormat('id-ID', {
+            hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Makassar'
+          }).format(now).replace(/\./g, ':');
+          const tShort = t.slice(0, 5);
+          const d = new Intl.DateTimeFormat('id-ID', {
+            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar'
+          }).format(now);
+          $('loginClock').textContent = `${t} WITA`;
+          $('loginMobileClock').textContent = `${tShort} WITA`;
+          $('loginDate').textContent = d;
+        } catch (_) {}
+      };
+      tick();
+      setInterval(tick, 1000);
     }
 
     async function apiPost(action, payload = {}, loadingText = 'Memproses...', silent = false) {
@@ -794,15 +1048,31 @@
 
     function applyBranding(cfg = {}) {
       if (cfg.nama_instansi) {
-        $('loginTitle').textContent = cfg.nama_instansi;
-        $('headerTitle').textContent = cfg.nama_instansi;
+        STATE.instansiName = cfg.nama_instansi;
+        $('loginInstansiBadge').textContent = cfg.nama_instansi;
+        $('loginInstansiFooter').textContent = cfg.nama_instansi;
       }
-      if (cfg.sub_judul) $('loginSubtitle').textContent = cfg.sub_judul;
+      if (cfg.alamat_instansi) {
+        $('loginAlamatText').textContent = cfg.alamat_instansi;
+      }
+      // Gunakan tagline MAP-ASN jika sub_judul di Sheets masih default lama
+      const sub = (cfg.sub_judul || '').trim();
+      const tagline = (!sub || sub === 'Arsip Digital Kepegawaian ASN (PNS & PPPK)') ? DEFAULT_TAGLINE : sub;
+      $('loginSubtitle').textContent = tagline;
+      $('loginMobileSubtitle').textContent = tagline;
+
       if (cfg.logo_url) {
         const imgTag = `<img src="${esc(cfg.logo_url)}" alt="Logo" class="h-full w-full object-contain bg-white p-1" />`;
         $('loginLogoWrap').innerHTML = imgTag;
+        $('loginMobileLogoWrap').innerHTML = imgTag;
         $('headerLogoWrap').innerHTML = imgTag;
       }
+      $('headerTitle').textContent = APP_NAME;
+    }
+
+    function setServerIndicator(online, text) {
+      $('loginServerDot').className = `h-2 w-2 rounded-full ${online ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]' : 'bg-red-400'}`;
+      $('loginServerText').textContent = text;
     }
 
     function badgeStatusAsn(status) {
@@ -843,11 +1113,29 @@
 
     /* ==================== INIT, LOGIN & LOGOUT ==================== */
     async function init() {
-      // Tutup modal saat klik backdrop gelap
+      startLoginClock();
+
+      // Penghitung digit NIP di form login
+      $('loginNip').addEventListener('input', () => {
+        const len = $('loginNip').value.replace(/\D/g, '').length;
+        const el = $('nipDigitCounter');
+        el.textContent = `${len}/18 digit`;
+        el.className = len === 18
+          ? 'font-mono text-[11px] font-bold text-emerald-700'
+          : 'font-mono text-[11px] font-semibold text-slate-400';
+      });
+
+      // Tutup modal saat klik backdrop gelap atau tombol Esc
       document.querySelectorAll('.modal-backdrop').forEach(bd => {
         if (bd.id === 'loader') return;
         bd.addEventListener('click', e => {
           if (e.target === bd) closeModal(bd.id);
+        });
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        ['modalLogout', 'modalUpload', 'modalPreview', 'modalPegawai', 'modalJenis'].forEach(id => {
+          if (!$(id).classList.contains('hidden')) closeModal(id);
         });
       });
 
@@ -857,7 +1145,9 @@
       try {
         const res = await apiPost('getPublicConfig', {}, '', true);
         applyBranding(res.config);
+        setServerIndicator(true, 'Server Siap');
       } catch (err) {
+        setServerIndicator(false, 'Tidak Terhubung');
         $('loginConfigWarning').textContent = 'Gagal memuat konfigurasi instansi: ' + err.message;
         $('loginConfigWarning').classList.remove('hidden');
       }
@@ -879,8 +1169,10 @@
       const isPeg = mode === 'pegawai';
       $('formLoginPegawai').classList.toggle('hidden', !isPeg);
       $('formLoginAdmin').classList.toggle('hidden', isPeg);
-      $('tabLoginPegawai').className = isPeg ? 'rounded-lg bg-white py-2 text-kemenag-700 shadow-sm' : 'rounded-lg py-2 text-slate-500';
-      $('tabLoginAdmin').className = !isPeg ? 'rounded-lg bg-white py-2 text-kemenag-700 shadow-sm' : 'rounded-lg py-2 text-slate-500';
+      const activeCls = 'flex items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-xs font-bold text-kemenag-700 shadow-sm ring-1 ring-slate-200/60 transition sm:text-sm';
+      const idleCls = 'flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold text-slate-500 transition hover:text-slate-800 sm:text-sm';
+      $('tabLoginPegawai').className = isPeg ? activeCls : idleCls;
+      $('tabLoginAdmin').className = !isPeg ? activeCls : idleCls;
     }
 
     $('formLoginPegawai').addEventListener('submit', async e => {
@@ -896,7 +1188,7 @@
         sessionStorage.setItem('arsip_asn_session', JSON.stringify(STATE.session));
         STATE.data = res.data;
         renderApp();
-        showToast('Selamat datang, ' + res.data.pegawai.nama + '!', 'success', 3200);
+        showToast('Selamat datang di MAP-ASN, ' + res.data.pegawai.nama + '!', 'success', 3400);
       } catch (err) { showToast(err.message, 'error'); }
     });
 
@@ -911,26 +1203,20 @@
         sessionStorage.setItem('arsip_asn_session', JSON.stringify(STATE.session));
         STATE.data = res.data;
         renderApp();
-        showToast('Berhasil masuk ke Panel Admin Kepegawaian.', 'success', 3200);
+        showToast('Berhasil masuk ke Panel Admin MAP-ASN.', 'success', 3400);
       } catch (err) { showToast(err.message, 'error'); }
     });
 
-    // Klik logo/judul untuk kembali ke Dashboard
     $('headerBrandBtn').addEventListener('click', () => {
       if (!STATE.session) return;
       if (STATE.session.role === 'admin') switchAdminTab('dashboard');
       else switchPegTab('dashboard');
     });
 
-    // Konfirmasi & notifikasi keluar
     $('btnLogout').addEventListener('click', () => openModal('modalLogout'));
 
     $('btnConfirmLogout').addEventListener('click', () => {
-      closeModal('modalLogout');
-      closeModal('modalPreview');
-      closeModal('modalUpload');
-      closeModal('modalPegawai');
-      closeModal('modalJenis');
+      ['modalLogout', 'modalPreview', 'modalUpload', 'modalPegawai', 'modalJenis'].forEach(closeModal);
 
       sessionStorage.removeItem('arsip_asn_session');
       STATE.session = null;
@@ -941,13 +1227,15 @@
 
       $('loginPinPegawai').value = '';
       $('loginPinAdmin').value = '';
+      $('loginPinPegawai').type = 'password';
+      $('loginPinAdmin').type = 'password';
 
       $('appView').classList.add('hidden');
       $('appView').classList.remove('flex');
       $('loginView').classList.remove('hidden');
 
-      showLoginInfo('Anda telah berhasil keluar dari sesi Arsip Digital ASN.');
-      showToast('Anda telah berhasil keluar dari sistem.', 'info', 4500);
+      showLoginInfo('Anda telah berhasil keluar dari sesi MAP-ASN. Silakan masuk kembali jika diperlukan.');
+      showToast('Anda telah berhasil keluar dari MAP-ASN.', 'info', 4500);
     });
 
     $('btnRefresh').addEventListener('click', () =>
@@ -971,7 +1259,7 @@
       applyBranding(STATE.data.settings);
 
       if (STATE.session.role === 'admin') {
-        $('headerRoleLabel').textContent = 'Panel Admin Kepegawaian';
+        $('headerRoleLabel').textContent = `Panel Admin Kepegawaian • ${STATE.instansiName}`;
         $('adminNav').classList.remove('hidden');
         $('pegawaiNav').classList.add('hidden');
         $('pegawaiContainer').classList.add('hidden');
@@ -979,7 +1267,7 @@
         renderAdmin();
         switchAdminTab(STATE.activeAdminTab || 'dashboard');
       } else {
-        $('headerRoleLabel').textContent = `Portal Pegawai (${STATE.data.pegawai.status})`;
+        $('headerRoleLabel').textContent = `Portal Pegawai (${STATE.data.pegawai.status}) • ${STATE.instansiName}`;
         $('adminNav').classList.add('hidden');
         $('pegawaiNav').classList.remove('hidden');
         $('adminContainer').classList.add('hidden');
@@ -991,6 +1279,17 @@
 
     /* ==================== DELEGATED EVENTS ==================== */
     document.body.addEventListener('click', e => {
+      const togglePwBtn = e.target.closest('[data-toggle-pw]');
+      if (togglePwBtn) {
+        const inp = $(togglePwBtn.dataset.togglePw);
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        togglePwBtn.innerHTML = show
+          ? `<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>`
+          : `<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>`;
+        return;
+      }
+
       const closeBtn = e.target.closest('[data-close]');
       if (closeBtn) { closeModal(closeBtn.dataset.close); return; }
 
@@ -1283,7 +1582,6 @@
 
       $('adminWelcomeDate').textContent = `${settings.nama_instansi || 'Kemenag Kab. Pohuwato'} • ${formatTodayWita()}`;
 
-      // 4 Stat Cards (clickable untuk lompat cepat)
       const cards = [
         { label: 'Total Pegawai ASN', val: pegawai.length, sub: `${pnsList.length} PNS • ${pppkList.length} PPPK`, cls: 'text-kemenag-800', target: 'pegawai', verif: '' },
         { label: 'Total Berkas Arsip', val: berkas.length, sub: `${valid.length} berstatus Valid`, cls: 'text-slate-900', target: 'arsip', verif: '' },
@@ -1299,7 +1597,6 @@
         </button>
       `).join('');
 
-      // Rata-rata kelengkapan PNS vs PPPK
       const statsOf = list => {
         if (!list.length) return { avg: 0, full: 0 };
         let sum = 0, full = 0;
@@ -1329,7 +1626,6 @@
         </div>
       `;
 
-      // Progres per Unit Kerja
       const unitNames = Array.from(new Set([...unit.map(u => u.nama_unit), ...pegawai.map(p => p.unit_kerja).filter(Boolean)]));
       const unitStats = unitNames.map(name => {
         const members = pegawai.filter(p => p.unit_kerja === name);
@@ -1351,7 +1647,6 @@
             </div>
           `).join('');
 
-      // Antrian verifikasi
       $('adminPendingList').innerHTML = pending.length === 0
         ? '<div class="rounded-xl bg-emerald-50 p-3 text-xs font-medium text-emerald-800">Tidak ada berkas yang menunggu verifikasi.</div>'
         : pending.slice(0, 6).map(b => `
@@ -1364,7 +1659,6 @@
           </div>
         `).join('');
 
-      // Aktivitas upload terbaru
       $('adminRecentUploads').innerHTML = berkas.length === 0
         ? '<div class="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Belum ada berkas yang diunggah.</div>'
         : berkas.slice(0, 5).map(b => `
@@ -1380,7 +1674,6 @@
           </div>
         `).join('');
 
-      // Mini bar ringkasan pada tab Data Pegawai & Arsip
       $('adminPegMiniBar').innerHTML = `
         <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700">Total: ${pegawai.length}</span>
         <span class="rounded-full bg-blue-50 px-2.5 py-0.5 font-semibold text-blue-800">PNS: ${pnsList.length}</span>
@@ -1393,7 +1686,6 @@
         <span class="rounded-full bg-red-50 px-2.5 py-0.5 font-semibold text-red-700">Revisi: ${revisi.length}</span>
       `;
 
-      // Populate Filter Unit Kerja & Jenis
       const prevUnitVal = $('filterPegUnit').value;
       $('filterPegUnit').innerHTML = '<option value="">Semua Unit Kerja</option>' + unit.map(u => `<option value="${esc(u.nama_unit)}">${esc(u.nama_unit)}</option>`).join('');
       $('filterPegUnit').value = prevUnitVal;
@@ -1405,7 +1697,6 @@
       renderAdminPegawaiTable();
       renderAdminArsipTable();
 
-      // Settings form
       $('setNamaInstansi').value = settings.nama_instansi || '';
       $('setSubJudul').value = settings.sub_judul || '';
       $('setAlamat').value = settings.alamat_instansi || '';
@@ -1872,7 +2163,7 @@
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `Rekap_Arsip_ASN_Kemenag_Pohuwato_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `Rekap_MAP-ASN_Kemenag_Pohuwato_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(a.href);
     }
