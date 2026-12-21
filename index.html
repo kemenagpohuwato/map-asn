@@ -26,8 +26,12 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
 
-  <!-- TOAST -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl px-4 py-3 text-sm font-medium text-white shadow-xl transition-all"></div>
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-5 left-4 right-4 z-[70] mx-auto hidden max-w-sm items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-2xl ring-1 ring-white/20 sm:top-auto sm:bottom-5 sm:left-auto sm:right-5 sm:mx-0">
+    <span id="toastIcon" class="shrink-0 text-base leading-none"></span>
+    <span id="toastMsg" class="flex-1"></span>
+    <button type="button" id="toastClose" class="shrink-0 rounded p-0.5 text-white/80 hover:bg-white/15 hover:text-white" aria-label="Tutup">✕</button>
+  </div>
 
   <!-- LOADING OVERLAY -->
   <div id="loader" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop">
@@ -51,6 +55,11 @@
       </div>
 
       <div class="p-6">
+        <div id="loginInfoBanner" class="mb-4 hidden items-center gap-2 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800 ring-1 ring-emerald-200">
+          <span class="font-bold">✓</span>
+          <span id="loginInfoText"></span>
+        </div>
+
         <div class="mb-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-semibold">
           <button type="button" id="tabLoginPegawai" class="rounded-lg bg-white py-2 text-kemenag-700 shadow-sm">Pegawai ASN</button>
           <button type="button" id="tabLoginAdmin" class="rounded-lg py-2 text-slate-500">Admin Kepegawaian</button>
@@ -93,7 +102,7 @@
     <!-- TOP BAR -->
     <header class="sticky top-0 z-30 border-b border-kemenag-800/10 bg-kemenag-700 text-white shadow-md">
       <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
-        <div class="flex min-w-0 items-center gap-3">
+        <button type="button" id="headerBrandBtn" class="flex min-w-0 items-center gap-3 text-left transition hover:opacity-90" title="Kembali ke Dashboard">
           <div id="headerLogoWrap" class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/15 ring-1 ring-white/25">
             <svg class="h-6 w-6 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
@@ -103,7 +112,7 @@
             <div id="headerTitle" class="truncate text-sm font-bold sm:text-base">Arsip Digital ASN</div>
             <div id="headerRoleLabel" class="truncate text-xs text-emerald-100"></div>
           </div>
-        </div>
+        </button>
         <div class="flex shrink-0 items-center gap-2">
           <button type="button" id="btnRefresh" class="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/20">Muat Ulang</button>
           <button type="button" id="btnLogout" class="rounded-lg bg-red-600/90 px-3 py-1.5 text-xs font-semibold hover:bg-red-700">Keluar</button>
@@ -113,10 +122,19 @@
       <!-- ADMIN NAV -->
       <nav id="adminNav" class="hidden border-t border-white/10 bg-kemenag-800/60">
         <div class="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-1.5 text-xs font-semibold sm:text-sm">
-          <button type="button" data-tab="ringkasan" class="admin-tab whitespace-nowrap rounded-lg bg-white px-3.5 py-1.5 text-kemenag-800">Ringkasan</button>
-          <button type="button" data-tab="pegawai" class="admin-tab whitespace-nowrap rounded-lg px-3.5 py-1.5 text-emerald-100 hover:bg-white/10">Data Pegawai</button>
-          <button type="button" data-tab="arsip" class="admin-tab whitespace-nowrap rounded-lg px-3.5 py-1.5 text-emerald-100 hover:bg-white/10">Arsip &amp; Verifikasi</button>
-          <button type="button" data-tab="pengaturan" class="admin-tab whitespace-nowrap rounded-lg px-3.5 py-1.5 text-emerald-100 hover:bg-white/10">Pengaturan</button>
+          <button type="button" data-admin-tab="dashboard" class="admin-tab whitespace-nowrap rounded-lg bg-white px-3.5 py-1.5 text-kemenag-800">Dashboard</button>
+          <button type="button" data-admin-tab="pegawai" class="admin-tab whitespace-nowrap rounded-lg px-3.5 py-1.5 text-emerald-100 hover:bg-white/10">Data Pegawai</button>
+          <button type="button" data-admin-tab="arsip" class="admin-tab whitespace-nowrap rounded-lg px-3.5 py-1.5 text-emerald-100 hover:bg-white/10">Arsip &amp; Verifikasi</button>
+          <button type="button" data-admin-tab="pengaturan" class="admin-tab whitespace-nowrap rounded-lg px-3.5 py-1.5 text-emerald-100 hover:bg-white/10">Pengaturan</button>
+        </div>
+      </nav>
+
+      <!-- PEGAWAI NAV -->
+      <nav id="pegawaiNav" class="hidden border-t border-white/10 bg-kemenag-800/60">
+        <div class="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-1.5 text-xs font-semibold sm:text-sm">
+          <button type="button" data-peg-tab="dashboard" class="peg-tab whitespace-nowrap rounded-lg bg-white px-3.5 py-1.5 text-kemenag-800">Dashboard</button>
+          <button type="button" data-peg-tab="berkas" class="peg-tab whitespace-nowrap rounded-lg px-3.5 py-1.5 text-emerald-100 hover:bg-white/10">Berkas &amp; Upload</button>
+          <button type="button" data-peg-tab="profil" class="peg-tab whitespace-nowrap rounded-lg px-3.5 py-1.5 text-emerald-100 hover:bg-white/10">Profil &amp; PIN</button>
         </div>
       </nav>
     </header>
@@ -124,54 +142,173 @@
     <main class="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
       <!-- ==================== PEGAWAI PORTAL ==================== -->
       <section id="pegawaiContainer" class="hidden space-y-5">
-        <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 id="pegNama" class="text-lg font-bold text-slate-900"></h2>
-                <span id="pegStatusBadge" class="rounded-full px-2.5 py-0.5 text-xs font-bold"></span>
+
+        <!-- PEGAWAI TAB: DASHBOARD -->
+        <div id="peg-tab-dashboard" class="peg-panel space-y-5">
+          <div class="rounded-2xl bg-gradient-to-br from-kemenag-800 via-kemenag-700 to-kemenag-600 p-5 text-white shadow-sm">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 id="pegHeroNama" class="text-lg font-bold sm:text-xl"></h2>
+                  <span id="pegHeroBadge" class="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-bold text-white ring-1 ring-white/30"></span>
+                </div>
+                <p id="pegHeroMeta" class="mt-1 text-xs text-emerald-100 sm:text-sm"></p>
               </div>
-              <p id="pegMeta" class="mt-1 text-xs text-slate-500 sm:text-sm"></p>
+              <button type="button" data-peg-nav="berkas" data-pfilter-jump="semua" class="self-start rounded-xl bg-white px-4 py-2 text-xs font-bold text-kemenag-800 shadow hover:bg-emerald-50">
+                Kelola &amp; Upload Berkas
+              </button>
             </div>
-            <button type="button" id="btnOpenPinModal" class="self-start rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-              Ganti PIN
-            </button>
+            <div class="mt-4">
+              <div class="mb-1 flex justify-between text-xs font-semibold text-emerald-50">
+                <span>Progres Kelengkapan Berkas Wajib</span>
+                <span id="pegDashProgressText">0 / 0</span>
+              </div>
+              <div class="h-2.5 w-full overflow-hidden rounded-full bg-white/25">
+                <div id="pegDashProgressBar" class="h-full rounded-full bg-amber-300 transition-all" style="width:0%"></div>
+              </div>
+            </div>
           </div>
-          <div class="mt-4">
-            <div class="mb-1 flex justify-between text-xs font-semibold text-slate-600">
-              <span>Progres Kelengkapan Berkas Wajib</span>
-              <span id="pegProgressText">0 / 0</span>
+
+          <div id="pegDashStats" class="grid grid-cols-2 gap-3 lg:grid-cols-4"></div>
+
+          <div id="pegDashRevisiBox" class="hidden"></div>
+
+          <div class="grid gap-4 lg:grid-cols-2">
+            <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-800">Berkas Wajib Belum Lengkap</h3>
+                <button type="button" data-peg-nav="berkas" data-pfilter-jump="belum" class="text-xs font-semibold text-kemenag-700 hover:underline">Lihat semua</button>
+              </div>
+              <div id="pegDashMissingBox" class="space-y-2 text-xs"></div>
             </div>
-            <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
-              <div id="pegProgressBar" class="h-full rounded-full bg-kemenag-600 transition-all" style="width:0%"></div>
+
+            <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-800">Unggahan Terbaru Saya</h3>
+                <button type="button" data-peg-nav="berkas" data-pfilter-jump="sudah" class="text-xs font-semibold text-kemenag-700 hover:underline">Lihat semua</button>
+              </div>
+              <div id="pegDashRecentBox" class="space-y-2 text-xs"></div>
             </div>
           </div>
         </div>
 
-        <div id="pegJenisGrid" class="grid gap-4 md:grid-cols-2"></div>
+        <!-- PEGAWAI TAB: BERKAS & UPLOAD -->
+        <div id="peg-tab-berkas" class="peg-panel hidden space-y-4">
+          <div class="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Daftar Berkas &amp; Upload</h2>
+              <div id="pegBerkasSummary" class="mt-1 flex flex-wrap gap-2 text-xs"></div>
+            </div>
+            <button type="button" data-peg-nav="dashboard" class="self-start rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              ← Dashboard
+            </button>
+          </div>
+
+          <div id="pegBerkasFilter" class="flex flex-wrap gap-1.5">
+            <button type="button" data-pfilter="semua" class="pfilter-btn rounded-xl bg-kemenag-700 px-3 py-1.5 text-xs font-semibold text-white">Semua</button>
+            <button type="button" data-pfilter="wajib" class="pfilter-btn rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50">Wajib</button>
+            <button type="button" data-pfilter="belum" class="pfilter-btn rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50">Belum Lengkap</button>
+            <button type="button" data-pfilter="sudah" class="pfilter-btn rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50">Sudah Upload</button>
+            <button type="button" data-pfilter="revisi" class="pfilter-btn rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50">Perlu Revisi</button>
+          </div>
+
+          <div id="pegJenisGrid" class="grid gap-4 md:grid-cols-2"></div>
+        </div>
+
+        <!-- PEGAWAI TAB: PROFIL & PIN -->
+        <div id="peg-tab-profil" class="peg-panel hidden space-y-4">
+          <div class="flex items-center justify-between rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200">
+            <h2 class="text-sm font-bold text-slate-900">Profil Kepegawaian &amp; Keamanan Akun</h2>
+            <button type="button" data-peg-nav="dashboard" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              ← Dashboard
+            </button>
+          </div>
+
+          <div class="grid gap-5 lg:grid-cols-2">
+            <div id="pegProfilCard" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"></div>
+
+            <form id="formPinInline" class="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+              <h3 class="text-sm font-bold text-slate-800">Ganti PIN Login Pegawai</h3>
+              <p class="text-xs text-slate-500">Demi keamanan dokumen pribadi (KTP, KK, SK), segera ubah PIN default (6 digit terakhir NIP) Anda.</p>
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">PIN Lama</label>
+                <input id="pinOldInline" type="password" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">PIN Baru (minimal 4 karakter)</label>
+                <input id="pinNewInline" type="password" required minlength="4" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Ulangi PIN Baru</label>
+                <input id="pinConfirmInline" type="password" required minlength="4" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <button type="submit" class="rounded-xl bg-kemenag-700 px-4 py-2 text-xs font-semibold text-white hover:bg-kemenag-800">
+                Simpan PIN Baru
+              </button>
+            </form>
+          </div>
+        </div>
       </section>
 
       <!-- ==================== ADMIN PORTAL ==================== -->
       <section id="adminContainer" class="hidden space-y-5">
-        <!-- TAB: RINGKASAN -->
-        <div id="tab-ringkasan" class="admin-panel space-y-5">
+
+        <!-- ADMIN TAB: DASHBOARD -->
+        <div id="admin-tab-dashboard" class="admin-panel space-y-5">
+          <div class="flex flex-col gap-3 rounded-2xl bg-gradient-to-br from-kemenag-800 via-kemenag-700 to-kemenag-600 p-5 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 class="text-lg font-bold sm:text-xl">Dashboard Kepegawaian ASN</h2>
+              <p id="adminWelcomeDate" class="mt-0.5 text-xs text-emerald-100 sm:text-sm"></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-admin-action="add-pegawai" class="rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-kemenag-800 hover:bg-emerald-50">+ Tambah Pegawai</button>
+              <button type="button" data-admin-nav="arsip" data-verif-jump="Menunggu" class="rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-bold text-slate-900 hover:bg-amber-300">Cek Antrian</button>
+              <button type="button" data-admin-action="export-csv" class="rounded-xl bg-white/15 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/30 hover:bg-white/25">Export CSV</button>
+            </div>
+          </div>
+
           <div id="adminStatsGrid" class="grid grid-cols-2 gap-3 lg:grid-cols-4"></div>
 
           <div class="grid gap-4 lg:grid-cols-2">
             <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-              <h3 class="mb-3 text-sm font-bold text-slate-800">Kelengkapan Rata-rata (Berkas Wajib)</h3>
+              <h3 class="mb-3 text-sm font-bold text-slate-800">Kelengkapan Rata-rata (PNS vs PPPK)</h3>
               <div id="adminCompletionBars" class="space-y-4"></div>
             </div>
 
             <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-              <h3 class="mb-3 text-sm font-bold text-slate-800">Antrian Menunggu Verifikasi</h3>
+              <h3 class="mb-3 text-sm font-bold text-slate-800">Kelengkapan per Unit Kerja</h3>
+              <div id="adminUnitBars" class="max-h-56 space-y-3 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <div class="grid gap-4 lg:grid-cols-2">
+            <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-800">Antrian Menunggu Verifikasi</h3>
+                <button type="button" data-admin-nav="arsip" data-verif-jump="Menunggu" class="text-xs font-semibold text-kemenag-700 hover:underline">Lihat semua</button>
+              </div>
               <div id="adminPendingList" class="space-y-2.5 text-sm"></div>
+            </div>
+
+            <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-800">Aktivitas Upload Terbaru</h3>
+                <button type="button" data-admin-nav="arsip" data-verif-jump="" class="text-xs font-semibold text-kemenag-700 hover:underline">Lihat semua</button>
+              </div>
+              <div id="adminRecentUploads" class="space-y-2.5 text-sm"></div>
             </div>
           </div>
         </div>
 
-        <!-- TAB: DATA PEGAWAI -->
-        <div id="tab-pegawai" class="admin-panel hidden space-y-4">
+        <!-- ADMIN TAB: DATA PEGAWAI -->
+        <div id="admin-tab-pegawai" class="admin-panel hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200">
+            <div id="adminPegMiniBar" class="flex flex-wrap gap-2 text-xs"></div>
+            <button type="button" data-admin-nav="dashboard" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              ← Dashboard
+            </button>
+          </div>
+
           <div class="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 lg:flex-row lg:items-center lg:justify-between">
             <div class="grid flex-1 gap-2 sm:grid-cols-3">
               <input id="filterPegSearch" type="text" placeholder="Cari NIP atau Nama..."
@@ -213,8 +350,15 @@
           </div>
         </div>
 
-        <!-- TAB: ARSIP & VERIFIKASI -->
-        <div id="tab-arsip" class="admin-panel hidden space-y-4">
+        <!-- ADMIN TAB: ARSIP & VERIFIKASI -->
+        <div id="admin-tab-arsip" class="admin-panel hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200">
+            <div id="adminArsipMiniBar" class="flex flex-wrap gap-2 text-xs"></div>
+            <button type="button" data-admin-nav="dashboard" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              ← Dashboard
+            </button>
+          </div>
+
           <div class="grid gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-4">
             <input id="filterArsipSearch" type="text" placeholder="Cari NIP, nama, atau file..."
               class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-kemenag-600 focus:outline-none" />
@@ -252,8 +396,15 @@
           </div>
         </div>
 
-        <!-- TAB: PENGATURAN -->
-        <div id="tab-pengaturan" class="admin-panel hidden space-y-5">
+        <!-- ADMIN TAB: PENGATURAN -->
+        <div id="admin-tab-pengaturan" class="admin-panel hidden space-y-5">
+          <div class="flex items-center justify-between rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200">
+            <h2 class="text-sm font-bold text-slate-900">Pengaturan Instansi, Unit Kerja &amp; Jenis Berkas</h2>
+            <button type="button" data-admin-nav="dashboard" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              ← Dashboard
+            </button>
+          </div>
+
           <div class="grid gap-5 lg:grid-cols-2">
             <!-- Identitas Instansi -->
             <form id="formSettings" class="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
@@ -326,6 +477,18 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- MODAL: KONFIRMASI KELUAR -->
+  <div id="modalLogout" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
+      <h3 class="text-base font-bold text-slate-900">Konfirmasi Keluar</h3>
+      <p class="mt-2 text-sm text-slate-600">Apakah Anda yakin ingin keluar dari sesi Arsip Digital ASN ini?</p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" data-close="modalLogout" class="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Batal</button>
+        <button type="button" id="btnConfirmLogout" class="rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700">Ya, Keluar</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL: UPLOAD BERKAS -->
@@ -509,32 +672,8 @@
     </div>
   </div>
 
-  <!-- MODAL: GANTI PIN PEGAWAI -->
-  <div id="modalPin" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
-      <div class="mb-3 flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Ganti PIN Pegawai</h3>
-        <button type="button" data-close="modalPin" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100">✕</button>
-      </div>
-      <form id="formPin" class="space-y-3">
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600">PIN Lama</label>
-          <input id="pinOld" type="password" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600">PIN Baru (minimal 4 karakter)</label>
-          <input id="pinNew" type="password" required minlength="4" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" data-close="modalPin" class="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold">Batal</button>
-          <button type="submit" class="rounded-xl bg-kemenag-700 px-4 py-2 text-xs font-semibold text-white">Perbarui PIN</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script>
-    // ====== KONFIGURASI UTAMA: GANTI DENGAN URL WEB APP APPS SCRIPT ANDA ======
+    // ====== URL DEPLOY WEB APP GOOGLE APPS SCRIPT ======
     const API_URL = 'https://script.google.com/macros/s/AKfycbxhWY1LbqtR6oMZ3pNZsE-fLlbIY1M6e6zJqsNmF3ZJ-DI7MhP4Xy0OIPn-c3EfBGOQ2A/exec';
 
     // Daftarkan PWA manifest dinamis agar bebas 404 di GitHub Pages
@@ -555,11 +694,12 @@
     })();
 
     const STATE = {
-      session: null, // { role: 'admin'|'pegawai', admin_pin?, nip?, pin? }
+      session: null,
       data: null,
-      activeAdminTab: 'ringkasan',
+      activeAdminTab: 'dashboard',
+      activePegTab: 'dashboard',
+      pegBerkasFilter: 'semua',
       previewBlobUrl: null,
-      uploadMeta: null,
     };
 
     const $ = id => document.getElementById(id);
@@ -573,13 +713,42 @@
         .replace(/'/g, '&#39;');
     }
 
-    function showToast(msg, isErr = false) {
+    function showToast(msg, type = 'success', duration = 4200) {
+      const colors = {
+        success: 'bg-kemenag-700',
+        error: 'bg-red-600',
+        info: 'bg-slate-800',
+      };
+      const icons = {
+        success: '✓',
+        error: '!',
+        info: 'ℹ',
+      };
       const el = $('toast');
-      el.textContent = msg;
-      el.className = `fixed bottom-5 right-5 z-50 max-w-sm rounded-xl px-4 py-3 text-sm font-medium text-white shadow-xl ${isErr ? 'bg-red-600' : 'bg-kemenag-700'}`;
-      el.classList.remove('hidden');
+      $('toastIcon').textContent = icons[type] || icons.success;
+      $('toastMsg').textContent = msg;
+      el.className = `fixed top-5 left-4 right-4 z-[70] mx-auto flex max-w-sm items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-2xl ring-1 ring-white/20 sm:top-auto sm:bottom-5 sm:left-auto sm:right-5 sm:mx-0 ${colors[type] || colors.success}`;
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add('hidden'), 3600);
+      showToast._t = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, duration);
+    }
+
+    $('toastClose').addEventListener('click', () => {
+      $('toast').classList.add('hidden');
+      $('toast').classList.remove('flex');
+    });
+
+    function showLoginInfo(msg) {
+      if (!msg) {
+        $('loginInfoBanner').classList.add('hidden');
+        $('loginInfoBanner').classList.remove('flex');
+        return;
+      }
+      $('loginInfoText').textContent = msg;
+      $('loginInfoBanner').classList.remove('hidden');
+      $('loginInfoBanner').classList.add('flex');
     }
 
     function setLoading(on, text = 'Memproses...') {
@@ -602,16 +771,13 @@
       }
     }
 
-    async function apiPost(action, payload = {}, loadingText = 'Memproses...') {
-      if (API_URL.includes('GANTI_DENGAN_DEPLOYMENT_ID_ANDA')) {
-        throw new Error('API_URL di file index.html belum diisi dengan URL Deploy Google Apps Script.');
-      }
+    async function apiPost(action, payload = {}, loadingText = 'Memproses...', silent = false) {
       const auth = STATE.session ? (
         STATE.session.role === 'admin'
           ? { admin_pin: STATE.session.admin_pin }
           : { nip: STATE.session.nip, pin: STATE.session.pin }
       ) : {};
-      setLoading(true, loadingText);
+      if (!silent) setLoading(true, loadingText);
       try {
         const res = await fetch(API_URL, {
           method: 'POST',
@@ -622,7 +788,7 @@
         if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan server.');
         return json;
       } finally {
-        setLoading(false);
+        if (!silent) setLoading(false);
       }
     }
 
@@ -654,37 +820,46 @@
     function calcPegawaiCompletion(peg, allJenis, allBerkas) {
       const wajibJenis = allJenis.filter(j => j.aktif === 'YA' && j.wajib === 'YA' && (j.berlaku_untuk === 'SEMUA' || j.berlaku_untuk === peg.status));
       const myBerkas = allBerkas.filter(b => b.nip === peg.nip);
-      const missing = [];
+      const missingDocs = [];
       let done = 0;
       wajibJenis.forEach(j => {
         const ok = myBerkas.some(b => b.kode_jenis === j.kode && b.status_verifikasi !== 'Revisi');
-        if (ok) done++; else missing.push(j.nama_dokumen);
+        if (ok) done++; else missingDocs.push(j);
       });
       const total = wajibJenis.length;
       const pct = total ? Math.round((done / total) * 100) : 100;
-      return { done, total, pct, missing };
+      return { done, total, pct, missingDocs, missing: missingDocs.map(d => d.nama_dokumen) };
     }
 
-    /* ==================== INIT & LOGIN ==================== */
+    function formatTodayWita() {
+      try {
+        return new Intl.DateTimeFormat('id-ID', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar'
+        }).format(new Date()) + ' (WITA)';
+      } catch (_) {
+        return new Date().toLocaleDateString('id-ID');
+      }
+    }
+
+    /* ==================== INIT, LOGIN & LOGOUT ==================== */
     async function init() {
-      document.querySelectorAll('[data-close]').forEach(btn => {
-        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      // Tutup modal saat klik backdrop gelap
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        if (bd.id === 'loader') return;
+        bd.addEventListener('click', e => {
+          if (e.target === bd) closeModal(bd.id);
+        });
       });
 
       $('tabLoginPegawai').addEventListener('click', () => switchLoginTab('pegawai'));
       $('tabLoginAdmin').addEventListener('click', () => switchLoginTab('admin'));
 
-      if (API_URL.includes('GANTI_DENGAN_DEPLOYMENT_ID_ANDA')) {
-        $('loginConfigWarning').textContent = 'Konfigurasi awal: Ganti nilai API_URL di dalam index.html dengan URL Web App Google Apps Script Anda.';
+      try {
+        const res = await apiPost('getPublicConfig', {}, '', true);
+        applyBranding(res.config);
+      } catch (err) {
+        $('loginConfigWarning').textContent = 'Gagal memuat konfigurasi instansi: ' + err.message;
         $('loginConfigWarning').classList.remove('hidden');
-      } else {
-        try {
-          const res = await apiPost('getPublicConfig', {}, 'Memuat...');
-          applyBranding(res.config);
-        } catch (err) {
-          $('loginConfigWarning').textContent = err.message;
-          $('loginConfigWarning').classList.remove('hidden');
-        }
       }
 
       const saved = sessionStorage.getItem('arsip_asn_session');
@@ -700,6 +875,7 @@
     }
 
     function switchLoginTab(mode) {
+      showLoginInfo('');
       const isPeg = mode === 'pegawai';
       $('formLoginPegawai').classList.toggle('hidden', !isPeg);
       $('formLoginAdmin').classList.toggle('hidden', isPeg);
@@ -709,39 +885,76 @@
 
     $('formLoginPegawai').addEventListener('submit', async e => {
       e.preventDefault();
+      showLoginInfo('');
       try {
         const nip = $('loginNip').value.trim();
         const pin = $('loginPinPegawai').value.trim();
         const res = await apiPost('login', { role: 'pegawai', nip, pin }, 'Memeriksa akses...');
         STATE.session = { role: 'pegawai', nip: res.nip, pin };
+        STATE.activePegTab = 'dashboard';
+        STATE.pegBerkasFilter = 'semua';
         sessionStorage.setItem('arsip_asn_session', JSON.stringify(STATE.session));
         STATE.data = res.data;
         renderApp();
-      } catch (err) { showToast(err.message, true); }
+        showToast('Selamat datang, ' + res.data.pegawai.nama + '!', 'success', 3200);
+      } catch (err) { showToast(err.message, 'error'); }
     });
 
     $('formLoginAdmin').addEventListener('submit', async e => {
       e.preventDefault();
+      showLoginInfo('');
       try {
         const pin = $('loginPinAdmin').value.trim();
         const res = await apiPost('login', { role: 'admin', pin }, 'Memeriksa akses...');
         STATE.session = { role: 'admin', admin_pin: pin };
+        STATE.activeAdminTab = 'dashboard';
         sessionStorage.setItem('arsip_asn_session', JSON.stringify(STATE.session));
         STATE.data = res.data;
         renderApp();
-      } catch (err) { showToast(err.message, true); }
+        showToast('Berhasil masuk ke Panel Admin Kepegawaian.', 'success', 3200);
+      } catch (err) { showToast(err.message, 'error'); }
     });
 
-    $('btnLogout').addEventListener('click', () => {
+    // Klik logo/judul untuk kembali ke Dashboard
+    $('headerBrandBtn').addEventListener('click', () => {
+      if (!STATE.session) return;
+      if (STATE.session.role === 'admin') switchAdminTab('dashboard');
+      else switchPegTab('dashboard');
+    });
+
+    // Konfirmasi & notifikasi keluar
+    $('btnLogout').addEventListener('click', () => openModal('modalLogout'));
+
+    $('btnConfirmLogout').addEventListener('click', () => {
+      closeModal('modalLogout');
+      closeModal('modalPreview');
+      closeModal('modalUpload');
+      closeModal('modalPegawai');
+      closeModal('modalJenis');
+
       sessionStorage.removeItem('arsip_asn_session');
       STATE.session = null;
       STATE.data = null;
+      STATE.activeAdminTab = 'dashboard';
+      STATE.activePegTab = 'dashboard';
+      STATE.pegBerkasFilter = 'semua';
+
+      $('loginPinPegawai').value = '';
+      $('loginPinAdmin').value = '';
+
       $('appView').classList.add('hidden');
       $('appView').classList.remove('flex');
       $('loginView').classList.remove('hidden');
+
+      showLoginInfo('Anda telah berhasil keluar dari sesi Arsip Digital ASN.');
+      showToast('Anda telah berhasil keluar dari sistem.', 'info', 4500);
     });
 
-    $('btnRefresh').addEventListener('click', () => refreshData().then(() => showToast('Data diperbarui.')).catch(err => showToast(err.message, true)));
+    $('btnRefresh').addEventListener('click', () =>
+      refreshData()
+        .then(() => showToast('Data berhasil diperbarui.', 'success', 2800))
+        .catch(err => showToast(err.message, 'error'))
+    );
 
     async function refreshData() {
       if (!STATE.session) return;
@@ -760,85 +973,300 @@
       if (STATE.session.role === 'admin') {
         $('headerRoleLabel').textContent = 'Panel Admin Kepegawaian';
         $('adminNav').classList.remove('hidden');
+        $('pegawaiNav').classList.add('hidden');
         $('pegawaiContainer').classList.add('hidden');
         $('adminContainer').classList.remove('hidden');
         renderAdmin();
+        switchAdminTab(STATE.activeAdminTab || 'dashboard');
       } else {
         $('headerRoleLabel').textContent = `Portal Pegawai (${STATE.data.pegawai.status})`;
         $('adminNav').classList.add('hidden');
+        $('pegawaiNav').classList.remove('hidden');
         $('adminContainer').classList.add('hidden');
         $('pegawaiContainer').classList.remove('hidden');
         renderPegawai();
+        switchPegTab(STATE.activePegTab || 'dashboard');
       }
     }
 
+    /* ==================== DELEGATED EVENTS ==================== */
+    document.body.addEventListener('click', e => {
+      const closeBtn = e.target.closest('[data-close]');
+      if (closeBtn) { closeModal(closeBtn.dataset.close); return; }
+
+      const adminTabBtn = e.target.closest('[data-admin-tab]');
+      if (adminTabBtn) { switchAdminTab(adminTabBtn.dataset.adminTab); return; }
+
+      const pegTabBtn = e.target.closest('[data-peg-tab]');
+      if (pegTabBtn) { switchPegTab(pegTabBtn.dataset.pegTab); return; }
+
+      const adminNavJump = e.target.closest('[data-admin-nav]');
+      if (adminNavJump) {
+        const target = adminNavJump.dataset.adminNav;
+        if (target === 'arsip' && 'verifJump' in adminNavJump.dataset) {
+          $('filterArsipSearch').value = '';
+          $('filterArsipStatusPeg').value = '';
+          $('filterArsipJenis').value = '';
+          $('filterArsipVerif').value = adminNavJump.dataset.verifJump;
+          renderAdminArsipTable();
+        }
+        switchAdminTab(target);
+        return;
+      }
+
+      const pegNavJump = e.target.closest('[data-peg-nav]');
+      if (pegNavJump) {
+        const target = pegNavJump.dataset.pegNav;
+        if (target === 'berkas' && pegNavJump.dataset.pfilterJump) {
+          STATE.pegBerkasFilter = pegNavJump.dataset.pfilterJump;
+          renderPegawaiBerkas();
+        }
+        switchPegTab(target);
+        return;
+      }
+
+      const adminActBtn = e.target.closest('[data-admin-action]');
+      if (adminActBtn) {
+        if (adminActBtn.dataset.adminAction === 'add-pegawai') openPegawaiModal('');
+        if (adminActBtn.dataset.adminAction === 'export-csv') exportCsvRekap();
+        return;
+      }
+
+      const pfBtn = e.target.closest('[data-pfilter]');
+      if (pfBtn) {
+        STATE.pegBerkasFilter = pfBtn.dataset.pfilter;
+        renderPegawaiBerkas();
+        return;
+      }
+
+      const act = e.target.closest('[data-action]');
+      if (!act) return;
+      const type = act.dataset.action;
+      if (type === 'upload') openUploadModal(act.dataset.nip || '', act.dataset.kode || '');
+      else if (type === 'preview') previewFile(act.dataset.id);
+      else if (type === 'delete-berkas') hapusBerkas(act.dataset.id);
+      else if (type === 'lihat-berkas-peg') lihatBerkasPegawai(act.dataset.nip);
+      else if (type === 'edit-peg') openPegawaiModal(act.dataset.nip);
+      else if (type === 'delete-peg') hapusPegawai(act.dataset.nip);
+      else if (type === 'delete-unit') hapusUnit(act.dataset.id);
+      else if (type === 'edit-jenis') openJenisModal(act.dataset.kode);
+      else if (type === 'delete-jenis') hapusJenis(act.dataset.kode);
+    });
+
     /* ==================== RENDER PEGAWAI ==================== */
+    function switchPegTab(tab) {
+      STATE.activePegTab = tab;
+      document.querySelectorAll('.peg-panel').forEach(p => p.classList.add('hidden'));
+      $('peg-tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.peg-tab').forEach(b => {
+        const active = b.dataset.pegTab === tab;
+        b.className = active
+          ? 'peg-tab whitespace-nowrap rounded-lg bg-white px-3.5 py-1.5 text-kemenag-800'
+          : 'peg-tab whitespace-nowrap rounded-lg px-3.5 py-1.5 text-emerald-100 hover:bg-white/10';
+      });
+    }
+
     function renderPegawai() {
+      renderPegawaiDashboard();
+      renderPegawaiBerkas();
+      renderPegawaiProfil();
+    }
+
+    function renderPegawaiDashboard() {
       const { pegawai, jenis, berkas } = STATE.data;
-      $('pegNama').textContent = pegawai.nama;
-      $('pegStatusBadge').textContent = pegawai.status;
-      $('pegStatusBadge').className = pegawai.status === 'PNS'
-        ? 'rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-bold text-blue-800'
-        : 'rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800';
-      $('pegMeta').textContent = `NIP: ${pegawai.nip} • ${pegawai.jabatan || '-'} • ${pegawai.unit_kerja || '-'} • Gol: ${pegawai.golongan || '-'}`;
-
       const comp = calcPegawaiCompletion(pegawai, jenis, berkas);
-      $('pegProgressText').textContent = `${comp.done} / ${comp.total} Wajib Lengkap (${comp.pct}%)`;
-      $('pegProgressBar').style.width = comp.pct + '%';
+      const validFiles = berkas.filter(b => b.status_verifikasi === 'Valid');
+      const menungguFiles = berkas.filter(b => b.status_verifikasi === 'Menunggu');
+      const revisiFiles = berkas.filter(b => b.status_verifikasi === 'Revisi');
 
-      $('pegJenisGrid').innerHTML = jenis.map(j => {
-        const files = berkas.filter(b => b.kode_jenis === j.kode);
-        const hasValidOrPending = files.some(f => f.status_verifikasi !== 'Revisi');
-        const cardRing = hasValidOrPending ? 'ring-emerald-200' : (j.wajib === 'YA' ? 'ring-amber-300' : 'ring-slate-200');
-        return `
-          <div class="flex flex-col justify-between rounded-2xl bg-white p-4 shadow-sm ring-1 ${cardRing}">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <h4 class="text-sm font-bold text-slate-900">${esc(j.nama_dokumen)}</h4>
-                  <p class="mt-0.5 text-xs text-slate-500">
-                    ${j.wajib === 'YA' ? '<span class="font-semibold text-red-600">Wajib</span>' : 'Opsional'} • ${esc(j.format_diizinkan.toUpperCase())} • Maks ${esc(j.max_mb)} MB
-                  </p>
-                </div>
-                <button type="button" onclick="openUploadModal('${esc(pegawai.nip)}','${esc(j.kode)}')"
-                  class="shrink-0 rounded-xl bg-kemenag-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-kemenag-800">
-                  + Upload
-                </button>
-              </div>
-              <div class="mt-3 space-y-2">
-                ${files.length === 0 ? `<div class="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-400">Belum ada file diunggah.</div>` : files.map(f => `
-                  <div class="rounded-xl bg-slate-50 p-2.5 text-xs ring-1 ring-slate-200">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <span class="truncate font-semibold text-slate-700" title="${esc(f.nama_file)}">${esc(f.nama_file)}</span>
-                      ${badgeVerif(f.status_verifikasi)}
-                    </div>
-                    <div class="mt-1 flex flex-wrap items-center justify-between gap-2 text-slate-500">
-                      <span>${esc(f.tgl_upload)} • ${f.ukuran_kb} KB</span>
-                      <div class="flex gap-2">
-                        <button type="button" onclick="previewFile('${esc(f.id_berkas)}')" class="font-semibold text-kemenag-700 hover:underline">Lihat</button>
-                        ${f.status_verifikasi !== 'Valid' ? `<button type="button" onclick="hapusBerkas('${esc(f.id_berkas)}')" class="font-semibold text-red-600 hover:underline">Hapus</button>` : ''}
-                      </div>
-                    </div>
-                    ${f.catatan ? `<div class="mt-1.5 rounded-lg bg-white px-2 py-1 text-slate-600 ring-1 ring-slate-200">Catatan: ${esc(f.catatan)}</div>` : ''}
+      $('pegHeroNama').textContent = pegawai.nama;
+      $('pegHeroBadge').textContent = pegawai.status;
+      $('pegHeroMeta').textContent = `NIP: ${pegawai.nip} • ${pegawai.jabatan || '-'} • ${pegawai.unit_kerja || '-'} • Gol: ${pegawai.golongan || '-'}`;
+      $('pegDashProgressText').textContent = `${comp.done} / ${comp.total} Wajib Lengkap (${comp.pct}%)`;
+      $('pegDashProgressBar').style.width = comp.pct + '%';
+
+      const stats = [
+        { label: 'Wajib Lengkap', val: `${comp.done}/${comp.total}`, sub: `${comp.pct}% terpenuhi`, cls: 'text-kemenag-800', jump: 'belum' },
+        { label: 'Berkas Valid', val: validFiles.length, sub: 'Sudah diverifikasi Admin', cls: 'text-emerald-700', jump: 'sudah' },
+        { label: 'Menunggu Verifikasi', val: menungguFiles.length, sub: 'Sedang diperiksa', cls: 'text-amber-700', jump: 'sudah' },
+        { label: 'Perlu Revisi', val: revisiFiles.length, sub: revisiFiles.length ? 'Segera unggah ulang' : 'Tidak ada revisi', cls: revisiFiles.length ? 'text-red-700' : 'text-slate-600', jump: 'revisi' },
+      ];
+      $('pegDashStats').innerHTML = stats.map(s => `
+        <button type="button" data-peg-nav="berkas" data-pfilter-jump="${s.jump}"
+          class="rounded-2xl bg-white p-4 text-left shadow-sm ring-1 ring-slate-200 transition hover:ring-kemenag-600">
+          <div class="text-xs font-semibold text-slate-500">${s.label}</div>
+          <div class="mt-1 text-2xl font-extrabold ${s.cls}">${s.val}</div>
+          <div class="mt-0.5 text-xs text-slate-500">${s.sub}</div>
+        </button>
+      `).join('');
+
+      if (revisiFiles.length > 0) {
+        $('pegDashRevisiBox').classList.remove('hidden');
+        $('pegDashRevisiBox').innerHTML = `
+          <div class="rounded-2xl bg-red-50 p-4 ring-1 ring-red-200">
+            <h3 class="text-sm font-bold text-red-800">Perhatian: ${revisiFiles.length} Berkas Perlu Diperbaiki</h3>
+            <div class="mt-2.5 space-y-2">
+              ${revisiFiles.map(f => `
+                <div class="flex flex-col gap-2 rounded-xl bg-white p-3 text-xs ring-1 ring-red-200 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <div class="font-bold text-slate-900">${esc(f.nama_jenis)}</div>
+                    <div class="text-red-700">Catatan Admin: ${esc(f.catatan || 'Silakan unggah ulang dengan hasil lebih jelas.')}</div>
                   </div>
-                `).join('')}
-              </div>
+                  <button type="button" data-action="upload" data-nip="${esc(pegawai.nip)}" data-kode="${esc(f.kode_jenis)}"
+                    class="self-start rounded-lg bg-red-600 px-3 py-1.5 font-semibold text-white hover:bg-red-700 sm:self-auto">
+                    Upload Ulang
+                  </button>
+                </div>
+              `).join('')}
             </div>
           </div>`;
-      }).join('');
+      } else {
+        $('pegDashRevisiBox').classList.add('hidden');
+        $('pegDashRevisiBox').innerHTML = '';
+      }
+
+      $('pegDashMissingBox').innerHTML = comp.missingDocs.length === 0
+        ? '<div class="rounded-xl bg-emerald-50 p-3 font-medium text-emerald-800">Mantap! Seluruh berkas wajib Anda sudah diunggah.</div>'
+        : comp.missingDocs.map(j => `
+            <div class="flex items-center justify-between gap-2 rounded-xl bg-amber-50/70 px-3 py-2 ring-1 ring-amber-200">
+              <div class="min-w-0">
+                <div class="truncate font-bold text-slate-800">${esc(j.nama_dokumen)}</div>
+                <div class="text-slate-500">${esc(j.format_diizinkan.toUpperCase())} • Maks ${esc(j.max_mb)} MB</div>
+              </div>
+              <button type="button" data-action="upload" data-nip="${esc(pegawai.nip)}" data-kode="${esc(j.kode)}"
+                class="shrink-0 rounded-lg bg-kemenag-700 px-2.5 py-1 font-semibold text-white hover:bg-kemenag-800">+ Upload</button>
+            </div>
+          `).join('');
+
+      $('pegDashRecentBox').innerHTML = berkas.length === 0
+        ? '<div class="rounded-xl bg-slate-50 p-3 text-slate-500">Belum ada berkas yang diunggah. Mulai dari menu <strong>Berkas &amp; Upload</strong>.</div>'
+        : berkas.slice(0, 5).map(f => `
+            <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="truncate font-bold text-slate-800">${esc(f.nama_jenis)}</span>
+                  ${badgeVerif(f.status_verifikasi)}
+                </div>
+                <div class="truncate text-slate-500">${esc(f.tgl_upload)} • ${f.ukuran_kb} KB</div>
+              </div>
+              <button type="button" data-action="preview" data-id="${esc(f.id_berkas)}"
+                class="shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold text-kemenag-700 hover:bg-slate-50">Lihat</button>
+            </div>
+          `).join('');
+    }
+
+    function renderPegawaiBerkas() {
+      const { pegawai, jenis, berkas } = STATE.data;
+      const comp = calcPegawaiCompletion(pegawai, jenis, berkas);
+      const menungguCount = berkas.filter(b => b.status_verifikasi === 'Menunggu').length;
+      const revisiCount = berkas.filter(b => b.status_verifikasi === 'Revisi').length;
+
+      $('pegBerkasSummary').innerHTML = `
+        <span class="rounded-full bg-kemenag-50 px-2.5 py-0.5 font-semibold text-kemenag-800">Wajib: ${comp.done}/${comp.total} (${comp.pct}%)</span>
+        <span class="rounded-full bg-amber-50 px-2.5 py-0.5 font-semibold text-amber-800">Menunggu: ${menungguCount}</span>
+        <span class="rounded-full bg-red-50 px-2.5 py-0.5 font-semibold text-red-700">Revisi: ${revisiCount}</span>
+      `;
+
+      document.querySelectorAll('.pfilter-btn').forEach(btn => {
+        const active = btn.dataset.pfilter === STATE.pegBerkasFilter;
+        btn.className = active
+          ? 'pfilter-btn rounded-xl bg-kemenag-700 px-3 py-1.5 text-xs font-semibold text-white'
+          : 'pfilter-btn rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50';
+      });
+
+      const filtered = jenis.filter(j => {
+        const files = berkas.filter(b => b.kode_jenis === j.kode);
+        const hasOk = files.some(f => f.status_verifikasi !== 'Revisi');
+        const hasRevisi = files.some(f => f.status_verifikasi === 'Revisi');
+        if (STATE.pegBerkasFilter === 'wajib') return j.wajib === 'YA';
+        if (STATE.pegBerkasFilter === 'belum') return !hasOk;
+        if (STATE.pegBerkasFilter === 'sudah') return files.length > 0;
+        if (STATE.pegBerkasFilter === 'revisi') return hasRevisi;
+        return true;
+      });
+
+      $('pegJenisGrid').innerHTML = filtered.length === 0
+        ? '<div class="md:col-span-2 rounded-2xl bg-white p-6 text-center text-xs text-slate-500 ring-1 ring-slate-200">Tidak ada jenis berkas untuk filter ini.</div>'
+        : filtered.map(j => {
+          const files = berkas.filter(b => b.kode_jenis === j.kode);
+          const hasValidOrPending = files.some(f => f.status_verifikasi !== 'Revisi');
+          const cardRing = hasValidOrPending ? 'ring-emerald-200' : (j.wajib === 'YA' ? 'ring-amber-300' : 'ring-slate-200');
+          return `
+            <div class="flex flex-col justify-between rounded-2xl bg-white p-4 shadow-sm ring-1 ${cardRing}">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900">${esc(j.nama_dokumen)}</h4>
+                    <p class="mt-0.5 text-xs text-slate-500">
+                      ${j.wajib === 'YA' ? '<span class="font-semibold text-red-600">Wajib</span>' : 'Opsional'} • ${esc(j.format_diizinkan.toUpperCase())} • Maks ${esc(j.max_mb)} MB
+                    </p>
+                  </div>
+                  <button type="button" data-action="upload" data-nip="${esc(pegawai.nip)}" data-kode="${esc(j.kode)}"
+                    class="shrink-0 rounded-xl bg-kemenag-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-kemenag-800">
+                    + Upload
+                  </button>
+                </div>
+                <div class="mt-3 space-y-2">
+                  ${files.length === 0 ? `<div class="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-400">Belum ada file diunggah.</div>` : files.map(f => `
+                    <div class="rounded-xl bg-slate-50 p-2.5 text-xs ring-1 ring-slate-200">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="truncate font-semibold text-slate-700" title="${esc(f.nama_file)}">${esc(f.nama_file)}</span>
+                        ${badgeVerif(f.status_verifikasi)}
+                      </div>
+                      <div class="mt-1 flex flex-wrap items-center justify-between gap-2 text-slate-500">
+                        <span>${esc(f.tgl_upload)} • ${f.ukuran_kb} KB</span>
+                        <div class="flex gap-2">
+                          <button type="button" data-action="preview" data-id="${esc(f.id_berkas)}" class="font-semibold text-kemenag-700 hover:underline">Lihat</button>
+                          ${f.status_verifikasi !== 'Valid' ? `<button type="button" data-action="delete-berkas" data-id="${esc(f.id_berkas)}" class="font-semibold text-red-600 hover:underline">Hapus</button>` : ''}
+                        </div>
+                      </div>
+                      ${f.catatan ? `<div class="mt-1.5 rounded-lg bg-white px-2 py-1 text-slate-600 ring-1 ring-slate-200">Catatan: ${esc(f.catatan)}</div>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+    }
+
+    function renderPegawaiProfil() {
+      const { pegawai, jenis, berkas } = STATE.data;
+      const comp = calcPegawaiCompletion(pegawai, jenis, berkas);
+      const rows = [
+        ['NIP', `<span class="font-mono">${esc(pegawai.nip)}</span>`],
+        ['Nama Lengkap', esc(pegawai.nama)],
+        ['Status ASN', badgeStatusAsn(pegawai.status)],
+        ['Jabatan', esc(pegawai.jabatan || '-')],
+        ['Golongan / Pangkat', esc(pegawai.golongan || '-')],
+        ['Unit Kerja', esc(pegawai.unit_kerja || '-')],
+        ['No. HP / WA', esc(pegawai.no_hp || '-')],
+        ['Kelengkapan Berkas Wajib', `<strong>${comp.done} / ${comp.total} (${comp.pct}%)</strong>`],
+        ['Total File Tersimpan', `${berkas.length} file`],
+        ['Pembaruan Terakhir', esc(pegawai.updated_at || '-')],
+      ];
+      $('pegProfilCard').innerHTML = `
+        <h3 class="mb-3 text-sm font-bold text-slate-800">Biodata Singkat Pegawai</h3>
+        <dl class="divide-y divide-slate-100 text-sm">
+          ${rows.map(([k, v]) => `
+            <div class="flex flex-col justify-between gap-1 py-2 sm:flex-row sm:items-center">
+              <dt class="text-xs font-semibold text-slate-500">${k}</dt>
+              <dd class="text-xs font-medium text-slate-900 sm:text-right sm:text-sm">${v}</dd>
+            </div>
+          `).join('')}
+        </dl>
+        <div class="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+          Berkas Anda disimpan <strong>privat</strong> di Google Drive Kepegawaian dan hanya bisa diakses oleh Anda serta Admin Kepegawaian. Jika ada perubahan data NIP/jabatan/status, hubungi Admin.
+        </div>
+      `;
     }
 
     /* ==================== RENDER ADMIN ==================== */
-    document.querySelectorAll('.admin-tab').forEach(btn => {
-      btn.addEventListener('click', () => switchAdminTab(btn.dataset.tab));
-    });
-
     function switchAdminTab(tab) {
       STATE.activeAdminTab = tab;
       document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
-      $('tab-' + tab).classList.remove('hidden');
+      $('admin-tab-' + tab).classList.remove('hidden');
       document.querySelectorAll('.admin-tab').forEach(b => {
-        const active = b.dataset.tab === tab;
+        const active = b.dataset.adminTab === tab;
         b.className = active
           ? 'admin-tab whitespace-nowrap rounded-lg bg-white px-3.5 py-1.5 text-kemenag-800'
           : 'admin-tab whitespace-nowrap rounded-lg px-3.5 py-1.5 text-emerald-100 hover:bg-white/10';
@@ -850,37 +1278,78 @@
       const pnsList = pegawai.filter(p => p.status === 'PNS');
       const pppkList = pegawai.filter(p => p.status === 'PPPK');
       const pending = berkas.filter(b => b.status_verifikasi === 'Menunggu');
+      const valid = berkas.filter(b => b.status_verifikasi === 'Valid');
       const revisi = berkas.filter(b => b.status_verifikasi === 'Revisi');
 
-      // Statistik
+      $('adminWelcomeDate').textContent = `${settings.nama_instansi || 'Kemenag Kab. Pohuwato'} • ${formatTodayWita()}`;
+
+      // 4 Stat Cards (clickable untuk lompat cepat)
       const cards = [
-        { label: 'Total Pegawai ASN', val: pegawai.length, sub: `${pnsList.length} PNS • ${pppkList.length} PPPK`, cls: 'text-kemenag-800' },
-        { label: 'Total Berkas Arsip', val: berkas.length, sub: 'Tersimpan privat di Drive', cls: 'text-slate-900' },
-        { label: 'Menunggu Verifikasi', val: pending.length, sub: 'Perlu diperiksa Admin', cls: 'text-amber-700' },
-        { label: 'Perlu Revisi', val: revisi.length, sub: 'Menunggu unggah ulang', cls: 'text-red-700' },
+        { label: 'Total Pegawai ASN', val: pegawai.length, sub: `${pnsList.length} PNS • ${pppkList.length} PPPK`, cls: 'text-kemenag-800', target: 'pegawai', verif: '' },
+        { label: 'Total Berkas Arsip', val: berkas.length, sub: `${valid.length} berstatus Valid`, cls: 'text-slate-900', target: 'arsip', verif: '' },
+        { label: 'Menunggu Verifikasi', val: pending.length, sub: 'Klik untuk memeriksa', cls: 'text-amber-700', target: 'arsip', verif: 'Menunggu' },
+        { label: 'Perlu Revisi', val: revisi.length, sub: 'Menunggu unggah ulang', cls: 'text-red-700', target: 'arsip', verif: 'Revisi' },
       ];
       $('adminStatsGrid').innerHTML = cards.map(c => `
-        <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+        <button type="button" data-admin-nav="${c.target}" data-verif-jump="${c.verif}"
+          class="rounded-2xl bg-white p-4 text-left shadow-sm ring-1 ring-slate-200 transition hover:ring-kemenag-600">
           <div class="text-xs font-semibold text-slate-500">${c.label}</div>
           <div class="mt-1 text-2xl font-extrabold ${c.cls}">${c.val}</div>
           <div class="mt-0.5 text-xs text-slate-500">${c.sub}</div>
-        </div>
+        </button>
       `).join('');
 
       // Rata-rata kelengkapan PNS vs PPPK
-      const avgPct = list => list.length ? Math.round(list.reduce((a, p) => a + calcPegawaiCompletion(p, jenis, berkas).pct, 0) / list.length) : 0;
-      const pnsAvg = avgPct(pnsList);
-      const pppkAvg = avgPct(pppkList);
+      const statsOf = list => {
+        if (!list.length) return { avg: 0, full: 0 };
+        let sum = 0, full = 0;
+        list.forEach(p => {
+          const pct = calcPegawaiCompletion(p, jenis, berkas).pct;
+          sum += pct;
+          if (pct === 100) full++;
+        });
+        return { avg: Math.round(sum / list.length), full };
+      };
+      const pnsStat = statsOf(pnsList);
+      const pppkStat = statsOf(pppkList);
       $('adminCompletionBars').innerHTML = `
         <div>
-          <div class="mb-1 flex justify-between text-xs font-bold text-slate-700"><span>PNS (${pnsList.length} orang)</span><span>${pnsAvg}%</span></div>
-          <div class="h-3 overflow-hidden rounded-full bg-slate-200"><div class="h-full rounded-full bg-blue-600" style="width:${pnsAvg}%"></div></div>
+          <div class="mb-1 flex justify-between text-xs font-bold text-slate-700">
+            <span>PNS (${pnsList.length} org • ${pnsStat.full} lengkap 100%)</span>
+            <span>${pnsStat.avg}%</span>
+          </div>
+          <div class="h-3 overflow-hidden rounded-full bg-slate-200"><div class="h-full rounded-full bg-blue-600" style="width:${pnsStat.avg}%"></div></div>
         </div>
         <div>
-          <div class="mb-1 flex justify-between text-xs font-bold text-slate-700"><span>PPPK (${pppkList.length} orang)</span><span>${pppkAvg}%</span></div>
-          <div class="h-3 overflow-hidden rounded-full bg-slate-200"><div class="h-full rounded-full bg-emerald-600" style="width:${pppkAvg}%"></div></div>
+          <div class="mb-1 flex justify-between text-xs font-bold text-slate-700">
+            <span>PPPK (${pppkList.length} org • ${pppkStat.full} lengkap 100%)</span>
+            <span>${pppkStat.avg}%</span>
+          </div>
+          <div class="h-3 overflow-hidden rounded-full bg-slate-200"><div class="h-full rounded-full bg-emerald-600" style="width:${pppkStat.avg}%"></div></div>
         </div>
       `;
+
+      // Progres per Unit Kerja
+      const unitNames = Array.from(new Set([...unit.map(u => u.nama_unit), ...pegawai.map(p => p.unit_kerja).filter(Boolean)]));
+      const unitStats = unitNames.map(name => {
+        const members = pegawai.filter(p => p.unit_kerja === name);
+        const s = statsOf(members);
+        return { name, count: members.length, avg: s.avg };
+      }).filter(u => u.count > 0).sort((a, b) => b.avg - a.avg);
+
+      $('adminUnitBars').innerHTML = unitStats.length === 0
+        ? '<div class="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Belum ada data pegawai dengan unit kerja.</div>'
+        : unitStats.map(u => `
+            <div>
+              <div class="mb-1 flex justify-between gap-2 text-xs font-semibold text-slate-700">
+                <span class="truncate">${esc(u.name)} (${u.count} org)</span>
+                <span class="shrink-0">${u.avg}%</span>
+              </div>
+              <div class="h-2 overflow-hidden rounded-full bg-slate-200">
+                <div class="h-full rounded-full ${u.avg === 100 ? 'bg-emerald-600' : 'bg-kemenag-600'}" style="width:${u.avg}%"></div>
+              </div>
+            </div>
+          `).join('');
 
       // Antrian verifikasi
       $('adminPendingList').innerHTML = pending.length === 0
@@ -891,9 +1360,38 @@
               <div class="truncate text-xs font-bold text-slate-800">${esc(b.nama_pegawai)} ${badgeStatusAsn(b.status)}</div>
               <div class="truncate text-xs text-slate-500">${esc(b.nama_jenis)} • ${esc(b.tgl_upload)}</div>
             </div>
-            <button type="button" onclick="previewFile('${esc(b.id_berkas)}')" class="shrink-0 rounded-lg bg-kemenag-700 px-2.5 py-1 text-xs font-semibold text-white">Periksa</button>
+            <button type="button" data-action="preview" data-id="${esc(b.id_berkas)}" class="shrink-0 rounded-lg bg-kemenag-700 px-2.5 py-1 text-xs font-semibold text-white">Periksa</button>
           </div>
         `).join('');
+
+      // Aktivitas upload terbaru
+      $('adminRecentUploads').innerHTML = berkas.length === 0
+        ? '<div class="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Belum ada berkas yang diunggah.</div>'
+        : berkas.slice(0, 5).map(b => `
+          <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="truncate text-xs font-bold text-slate-800">${esc(b.nama_pegawai)}</span>
+                ${badgeVerif(b.status_verifikasi)}
+              </div>
+              <div class="truncate text-xs text-slate-500">${esc(b.nama_jenis)} • ${esc(b.tgl_upload)}</div>
+            </div>
+            <button type="button" data-action="preview" data-id="${esc(b.id_berkas)}" class="shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-kemenag-700 hover:bg-slate-50">Lihat</button>
+          </div>
+        `).join('');
+
+      // Mini bar ringkasan pada tab Data Pegawai & Arsip
+      $('adminPegMiniBar').innerHTML = `
+        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700">Total: ${pegawai.length}</span>
+        <span class="rounded-full bg-blue-50 px-2.5 py-0.5 font-semibold text-blue-800">PNS: ${pnsList.length}</span>
+        <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-800">PPPK: ${pppkList.length}</span>
+      `;
+      $('adminArsipMiniBar').innerHTML = `
+        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700">Total: ${berkas.length}</span>
+        <span class="rounded-full bg-amber-50 px-2.5 py-0.5 font-semibold text-amber-800">Menunggu: ${pending.length}</span>
+        <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-800">Valid: ${valid.length}</span>
+        <span class="rounded-full bg-red-50 px-2.5 py-0.5 font-semibold text-red-700">Revisi: ${revisi.length}</span>
+      `;
 
       // Populate Filter Unit Kerja & Jenis
       const prevUnitVal = $('filterPegUnit').value;
@@ -922,7 +1420,7 @@
       $('listUnitKerja').innerHTML = unit.map(u => `
         <li class="flex items-center justify-between px-3 py-2">
           <span>${esc(u.nama_unit)}</span>
-          <button type="button" onclick="hapusUnit('${esc(u.id_unit)}')" class="text-xs font-semibold text-red-600 hover:underline">Hapus</button>
+          <button type="button" data-action="delete-unit" data-id="${esc(u.id_unit)}" class="text-xs font-semibold text-red-600 hover:underline">Hapus</button>
         </li>
       `).join('') || '<li class="px-3 py-2 text-xs text-slate-400">Belum ada unit kerja.</li>';
 
@@ -935,8 +1433,8 @@
           <td class="px-3 py-2.5 text-xs text-slate-500">${esc(j.format_diizinkan)} / ${esc(j.max_mb)}MB</td>
           <td class="px-3 py-2.5">${esc(j.aktif)}</td>
           <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-2">
-            <button type="button" onclick="openJenisModal('${esc(j.kode)}')" class="font-semibold text-kemenag-700 hover:underline">Edit</button>
-            <button type="button" onclick="hapusJenis('${esc(j.kode)}')" class="font-semibold text-red-600 hover:underline">Hapus</button>
+            <button type="button" data-action="edit-jenis" data-kode="${esc(j.kode)}" class="font-semibold text-kemenag-700 hover:underline">Edit</button>
+            <button type="button" data-action="delete-jenis" data-kode="${esc(j.kode)}" class="font-semibold text-red-600 hover:underline">Hapus</button>
           </td>
         </tr>
       `).join('');
@@ -969,10 +1467,10 @@
                 <div class="h-2 overflow-hidden rounded-full bg-slate-200"><div class="h-full rounded-full ${c.pct === 100 ? 'bg-emerald-600' : 'bg-amber-500'}" style="width:${c.pct}%"></div></div>
               </td>
               <td class="px-4 py-3 text-right whitespace-nowrap text-xs space-x-2">
-                <button type="button" onclick="openUploadModal('${esc(p.nip)}','')" class="font-semibold text-kemenag-700 hover:underline">Upload</button>
-                <button type="button" onclick="lihatBerkasPegawai('${esc(p.nip)}')" class="font-semibold text-blue-700 hover:underline">Berkas</button>
-                <button type="button" onclick="openPegawaiModal('${esc(p.nip)}')" class="font-semibold text-slate-700 hover:underline">Edit</button>
-                <button type="button" onclick="hapusPegawai('${esc(p.nip)}')" class="font-semibold text-red-600 hover:underline">Hapus</button>
+                <button type="button" data-action="upload" data-nip="${esc(p.nip)}" data-kode="" class="font-semibold text-kemenag-700 hover:underline">Upload</button>
+                <button type="button" data-action="lihat-berkas-peg" data-nip="${esc(p.nip)}" class="font-semibold text-blue-700 hover:underline">Berkas</button>
+                <button type="button" data-action="edit-peg" data-nip="${esc(p.nip)}" class="font-semibold text-slate-700 hover:underline">Edit</button>
+                <button type="button" data-action="delete-peg" data-nip="${esc(p.nip)}" class="font-semibold text-red-600 hover:underline">Hapus</button>
               </td>
             </tr>`;
         }).join('');
@@ -1007,9 +1505,9 @@
               ${b.catatan ? `<div class="mt-0.5 max-w-[160px] truncate text-xs text-slate-500" title="${esc(b.catatan)}">${esc(b.catatan)}</div>` : ''}
             </td>
             <td class="px-4 py-3 text-right whitespace-nowrap text-xs space-x-2">
-              <button type="button" onclick="previewFile('${esc(b.id_berkas)}')" class="font-semibold text-kemenag-700 hover:underline">Preview / Verif</button>
+              <button type="button" data-action="preview" data-id="${esc(b.id_berkas)}" class="font-semibold text-kemenag-700 hover:underline">Preview / Verif</button>
               <a href="${esc(b.file_url)}" target="_blank" rel="noopener" class="font-semibold text-blue-700 hover:underline">Drive</a>
-              <button type="button" onclick="hapusBerkas('${esc(b.id_berkas)}')" class="font-semibold text-red-600 hover:underline">Hapus</button>
+              <button type="button" data-action="delete-berkas" data-id="${esc(b.id_berkas)}" class="font-semibold text-red-600 hover:underline">Hapus</button>
             </td>
           </tr>
         `).join('');
@@ -1115,12 +1613,12 @@
           base64,
           catatan: $('upCatatan').value.trim(),
         }, 'Mengunggah ke Google Drive...');
-        showToast(res.message);
+        showToast(res.message, 'success');
         closeModal('modalUpload');
         await refreshData();
       } catch (err) {
         setLoading(false);
-        showToast(err.message, true);
+        showToast(err.message, 'error');
       }
     });
 
@@ -1169,7 +1667,7 @@
           }
         }
         openModal('modalPreview');
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) { showToast(err.message, 'error'); }
     }
 
     $('formVerify').addEventListener('submit', async e => {
@@ -1180,19 +1678,19 @@
           status_verifikasi: $('verStatus').value,
           catatan: $('verCatatan').value.trim(),
         }, 'Menyimpan verifikasi...');
-        showToast(res.message);
+        showToast(res.message, 'success');
         closeModal('modalPreview');
         await refreshData();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) { showToast(err.message, 'error'); }
     });
 
     async function hapusBerkas(idBerkas) {
       if (!confirm('Hapus berkas ini secara permanen dari aplikasi dan Google Drive?')) return;
       try {
         const res = await apiPost('deleteBerkas', { id_berkas: idBerkas }, 'Menghapus berkas...');
-        showToast(res.message);
+        showToast(res.message, 'success');
         await refreshData();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) { showToast(err.message, 'error'); }
     }
 
     /* ==================== CRUD PEGAWAI ==================== */
@@ -1231,19 +1729,19 @@
             pin: $('pfPin').value.trim(),
           }
         }, 'Menyimpan data pegawai...');
-        showToast(res.message);
+        showToast(res.message, 'success');
         closeModal('modalPegawai');
         await refreshData();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) { showToast(err.message, 'error'); }
     });
 
     async function hapusPegawai(nip) {
       if (!confirm(`Hapus pegawai NIP ${nip} beserta seluruh berkas dan folder Drive miliknya?`)) return;
       try {
         const res = await apiPost('deletePegawai', { nip, hapus_drive: true }, 'Menghapus pegawai...');
-        showToast(res.message);
+        showToast(res.message, 'success');
         await refreshData();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) { showToast(err.message, 'error'); }
     }
 
     /* ==================== PENGATURAN, UNIT, JENIS ==================== */
@@ -1264,9 +1762,9 @@
           STATE.session.admin_pin = newPin;
           sessionStorage.setItem('arsip_asn_session', JSON.stringify(STATE.session));
         }
-        showToast(res.message);
+        showToast(res.message, 'success');
         await refreshData();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) { showToast(err.message, 'error'); }
     });
 
     $('formAddUnit').addEventListener('submit', async e => {
@@ -1274,18 +1772,18 @@
       try {
         const res = await apiPost('saveUnitKerja', { nama_unit: $('inputUnitBaru').value.trim() }, 'Menambahkan unit...');
         $('inputUnitBaru').value = '';
-        showToast(res.message);
+        showToast(res.message, 'success');
         await refreshData();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) { showToast(err.message, 'error'); }
     });
 
     async function hapusUnit(idUnit) {
       if (!confirm('Hapus unit kerja ini?')) return;
       try {
         const res = await apiPost('deleteUnitKerja', { id_unit: idUnit }, 'Menghapus unit...');
-        showToast(res.message);
+        showToast(res.message, 'success');
         await refreshData();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) { showToast(err.message, 'error'); }
     }
 
     $('btnAddJenis').addEventListener('click', () => openJenisModal(''));
@@ -1318,43 +1816,51 @@
             aktif: $('jfAktif').value,
           }
         }, 'Menyimpan jenis berkas...');
-        showToast(res.message);
+        showToast(res.message, 'success');
         closeModal('modalJenis');
         await refreshData();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) { showToast(err.message, 'error'); }
     });
 
     async function hapusJenis(kode) {
       if (!confirm(`Hapus jenis berkas ${kode}? (File lama tetap tersimpan di Drive.)`)) return;
       try {
         const res = await apiPost('deleteJenisBerkas', { kode }, 'Menghapus...');
-        showToast(res.message);
+        showToast(res.message, 'success');
         await refreshData();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) { showToast(err.message, 'error'); }
     }
 
-    /* ==================== GANTI PIN PEGAWAI ==================== */
-    $('btnOpenPinModal').addEventListener('click', () => {
-      $('pinOld').value = '';
-      $('pinNew').value = '';
-      openModal('modalPin');
-    });
-
-    $('formPin').addEventListener('submit', async e => {
+    /* ==================== GANTI PIN PEGAWAI (INLINE) ==================== */
+    $('formPinInline').addEventListener('submit', async e => {
       e.preventDefault();
+      const oldPin = $('pinOldInline').value.trim();
+      const newPin = $('pinNewInline').value.trim();
+      const confirmPin = $('pinConfirmInline').value.trim();
+
+      if (oldPin !== STATE.session.pin) {
+        showToast('PIN lama tidak sesuai.', 'error');
+        return;
+      }
+      if (newPin.length < 4) {
+        showToast('PIN baru minimal 4 karakter.', 'error');
+        return;
+      }
+      if (newPin !== confirmPin) {
+        showToast('Konfirmasi PIN baru tidak cocok.', 'error');
+        return;
+      }
       try {
-        const oldPin = $('pinOld').value.trim();
-        const newPin = $('pinNew').value.trim();
         const res = await apiPost('changePin', { nip: STATE.session.nip, pin: oldPin, new_pin: newPin }, 'Memperbarui PIN...');
         STATE.session.pin = newPin;
         sessionStorage.setItem('arsip_asn_session', JSON.stringify(STATE.session));
-        showToast(res.message);
-        closeModal('modalPin');
-      } catch (err) { showToast(err.message, true); }
+        $('formPinInline').reset();
+        showToast(res.message, 'success');
+      } catch (err) { showToast(err.message, 'error'); }
     });
 
     /* ==================== EXPORT CSV REKAP ==================== */
-    $('btnExportCsv').addEventListener('click', () => {
+    function exportCsvRekap() {
       const { pegawai, jenis, berkas } = STATE.data;
       const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const header = ['NIP', 'Nama', 'Status', 'Jabatan', 'Unit Kerja', 'Golongan', 'Wajib Lengkap', 'Total Wajib', 'Persentase (%)', 'Berkas Belum Lengkap'];
@@ -1369,7 +1875,9 @@
       a.download = `Rekap_Arsip_ASN_Kemenag_Pohuwato_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(a.href);
-    });
+    }
+
+    $('btnExportCsv').addEventListener('click', exportCsvRekap);
 
     init();
   </script>
